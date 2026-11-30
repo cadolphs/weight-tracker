@@ -194,15 +194,18 @@
     // The server cannot know the phone's calendar day, which is why these two
     // are set here and only `min` arrives rendered. Reading the same one
     // deviceLocalDay() the save already speaks keeps the anchor, the picker and
-    // the submitted day on a single calendar rule -- read ONCE here, so the day
-    // the picker opens on and the day it stops at cannot straddle a midnight.
+    // the submitted day on a single calendar rule -- read ONCE per framing, so the
+    // day the picker opens on and the day it stops at cannot straddle a midnight.
     // Looking is not touching: setting .value / .max never moves focus, so the
     // morning keypad stays on the weight field. ONE apply site (FC/IS in the client).
-    (function frameDateRowOnDeviceDay() {
+    let framedDay = null;
+    function frameDateRowOnDeviceDay() {
       const today = deviceLocalDay();
       dateInput.value = today;
       dateInput.max = today;
-    })();
+      framedDay = today;
+    }
+    frameDateRowOnDeviceDay();
 
     // Picking a day re-derives the one line: yesterday's anchor on today, the
     // stored value offered back on a day the record holds, the gap admitted
@@ -210,6 +213,21 @@
     // server hands over the record, the PHONE decides which day is which.
     dateInput.addEventListener("change", paintHint);
     paintHint();
+
+    // A phone rarely RELOADS the tracker in the morning: it resumes the page left
+    // alive in the background (visibilitychange) or restores it from the
+    // back-forward cache (pageshow), and neither re-runs this script. Framed only
+    // at load, the row would still open on yesterday -- and a save would overwrite
+    // yesterday's weight (regression, 2026-11-30). So a page that comes back on a
+    // device day it was not framed on is re-framed by the same one rule. Same day
+    // (a quick app switch): nothing moves, so a deliberately picked past day stays.
+    function reframeIfTheDeviceDayMovedOn() {
+      if (document.visibilityState !== "visible" || deviceLocalDay() === framedDay) return;
+      frameDateRowOnDeviceDay();
+      paintHint();
+    }
+    document.addEventListener("visibilitychange", reframeIfTheDeviceDayMovedOn);
+    window.addEventListener("pageshow", reframeIfTheDeviceDayMovedOn);
 
     // In-place glance refresh (D-13): the saved response carries the glance
     // recomputed with today's entry -- no reload, no extra fetch. A degraded

@@ -177,3 +177,44 @@ def test_the_inline_script_frames_the_date_row_on_the_devices_own_day():
         "and `max` (the future stays closed) -- both from the device's own day, "
         "because the server cannot know the phone's calendar day (A5/D-25)"
     )
+
+
+#: Regression (live-found at dogfood, 2026-11-30): opening the app on a new
+#: morning sometimes showed YESTERDAY in the picker, and a save would have
+#: overwritten yesterday's weight. Cause: the row was framed ONCE, at script
+#: load, but a phone usually RESUMES the still-living page from the background
+#: (or restores it from the back-forward cache) instead of reloading it, so no
+#: script re-runs and `value`/`max` stay on the day the page was first opened.
+#: Behaviour was reproduced and its fix verified in a headless browser with a
+#: pinned clock (resume -> stale day; reload -> fresh day); this pin is the same
+#: structural stand-in as the one above -- the shipped script must RE-FRAME the
+#: row when the page comes back to the foreground on a day it was not framed on.
+RESUME_EVENTS = (
+    re.compile(r"""document\.addEventListener\(\s*["']visibilitychange["']\s*,\s*(\w+)\s*\)"""),
+    re.compile(r"""window\.addEventListener\(\s*["']pageshow["']\s*,\s*(\w+)\s*\)"""),
+)
+
+
+@pytest.mark.regression
+def test_a_resumed_page_re_frames_the_date_row_when_the_device_day_has_moved_on():
+    markup = ENTRY_TEMPLATE.read_text(encoding="utf-8")
+    handlers = set()
+    for resume_event in RESUME_EVENTS:
+        wired = resume_event.search(markup)
+        assert wired, (
+            f"the inline script must listen for {resume_event.pattern!r}: a phone resumes "
+            "the living page (visibilitychange) or restores it from the back-forward cache "
+            "(pageshow) without re-running the script, and the picker would keep yesterday"
+        )
+        handlers.add(wired.group(1))
+    assert len(handlers) == 1, (
+        f"both resume paths must run the ONE re-frame rule, got {sorted(handlers)}"
+    )
+    (handler,) = handlers
+    body = re.search(rf"function {handler}\(\)\s*\{{(.*?)\n    \}}", markup, re.DOTALL)
+    assert body, f"the resume handler {handler}() must be defined in the inline script"
+    assert "deviceLocalDay()" in body.group(1) and "frameDateRowOnDeviceDay()" in body.group(1), (
+        "on resume the handler must read the device's own day and, when it has moved "
+        "on, run the SAME frameDateRowOnDeviceDay() the first paint runs -- one apply "
+        "site for `value`/`max`, never a second copy that can drift"
+    )
