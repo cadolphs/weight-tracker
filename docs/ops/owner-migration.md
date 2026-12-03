@@ -41,14 +41,14 @@ later save of that day beats), events as stored. Stdlib only.
 
 ## 3. Regenerate the goldens against the real record
 
-Before the Python core goes, pin the trend on the real history:
+Before the Python core goes, pin the trend on the real record:
 
 ```
 uv run python scripts/goldens/generate.py --db ~/weight-migration/weight.db --name owner-history
 npm test
 ```
 
-`tests/app/goldens/records/owner-history.json` is the owner's history and
+`tests/app/goldens/records/owner-history.json` is the owner's record and
 must NOT be committed (add it to `.git/info/exclude` or delete it after
 the run). A passing `npm test` with it present is the "bit-for-bit the
 same line" proof of user story 40.

@@ -7,6 +7,7 @@
 import { test as base, expect, type Browser, type BrowserContext, type Page, type Route } from "@playwright/test";
 import { createHash } from "node:crypto";
 import type { Document } from "../../../../app/core/document";
+import type { ReplicaKind } from "../../../../app/shell/replica";
 import { DEFAULT_TODAY, Tracker } from "./tracker";
 
 /** What the fake provider holds: one file, the tokens it honours, and the
@@ -19,8 +20,8 @@ export class FakeStore {
   reachable = true;
   /** A renewal without a visible prompt is refused (popup blocked). */
   silentRenewalBlocked = false;
-  /** The next upload is acknowledged but never stored. */
-  dropNextUpload = false;
+  /** The next write of the file is acknowledged but never stored. */
+  dropNextWrite = false;
   /** Every request the page made to a provider origin. */
   readonly requests: string[] = [];
   /** Reads waiting on `holdReads` to be released. */
@@ -84,7 +85,7 @@ export class FakeStore {
 export const FILE_NAME = "weight-tracker.json";
 
 export interface ProviderFake {
-  readonly kind: string;
+  readonly kind: ReplicaKind;
   readonly name: string;
   readonly origins: readonly string[];
   install(context: BrowserContext, store: FakeStore): Promise<void>;
@@ -192,7 +193,7 @@ export const GOOGLE_DRIVE_FAKE: ProviderFake = {
         if (url.searchParams.get("uploadType") !== "multipart") return json(route, 400, { error: { code: 400, message: "the fake creates by multipart only" } });
         const { metadata, content } = multipartContent(request.postData() ?? "", request.headers()["content-type"] ?? "");
         const id = store.newFileId();
-        if (store.dropNextUpload) store.dropNextUpload = false;
+        if (store.dropNextWrite) store.dropNextWrite = false;
         else store.file = { id, name: String(metadata["name"]), content };
         return json(route, 200, { kind: "drive#file", id, name: metadata["name"], mimeType: metadata["mimeType"] });
       }
@@ -200,7 +201,7 @@ export const GOOGLE_DRIVE_FAKE: ProviderFake = {
       if (method === "PATCH" && patchMedia !== null) {
         if (url.searchParams.get("uploadType") !== "media") return json(route, 400, { error: { code: 400, message: "the fake updates by media only" } });
         if (store.file === null || store.file.id !== patchMedia[1]) return json(route, 404, { error: { code: 404, message: "File not found" } });
-        if (store.dropNextUpload) store.dropNextUpload = false;
+        if (store.dropNextWrite) store.dropNextWrite = false;
         else store.file = { ...store.file, content: request.postData() ?? "" };
         return json(route, 200, { kind: "drive#file", id: store.file.id, name: store.file.name });
       }
@@ -262,6 +263,8 @@ export const DROPBOX_FAKE: ProviderFake = {
     };
     const unauthorised = (route: Route) =>
       json(route, 401, { error_summary: "expired_access_token/...", error: { ".tag": "expired_access_token" } });
+    const pathNotFound = (route: Route) =>
+      json(route, 409, { error_summary: "path/not_found/..", error: { ".tag": "path", path: { ".tag": "not_found" } } });
 
     // The consent page: a navigation, answered by sending the person straight
     // back with a code bound to the PKCE challenge.
@@ -344,14 +347,10 @@ export const DROPBOX_FAKE: ProviderFake = {
       if (token === null || !store.tokens.has(token)) return unauthorised(route);
       const arg = apiArg(route);
       const path = String(arg["path"] ?? "");
-      if (path.toLowerCase() !== `/${FILE_NAME}`) {
-        return json(route, 409, { error_summary: "path/not_found/..", error: { ".tag": "path", path: { ".tag": "not_found" } } });
-      }
+      if (path.toLowerCase() !== `/${FILE_NAME}`) return pathNotFound(route);
       if (url.pathname === "/2/files/download") {
         await store.readGateOpen();
-        if (store.file === null) {
-          return json(route, 409, { error_summary: "path/not_found/..", error: { ".tag": "path", path: { ".tag": "not_found" } } });
-        }
+        if (store.file === null) return pathNotFound(route);
         return route.fulfill({
           status: 200,
           headers: { "content-type": "application/octet-stream", "dropbox-api-result": JSON.stringify(fileMetadata(store.file)) },
@@ -364,7 +363,7 @@ export const DROPBOX_FAKE: ProviderFake = {
           return json(route, 400, { error_summary: "the fake expects an application/octet-stream body" });
         }
         const content = route.request().postData() ?? "";
-        if (store.dropNextUpload) store.dropNextUpload = false;
+        if (store.dropNextWrite) store.dropNextWrite = false;
         else store.file = { id: store.file?.id ?? store.newFileId(), name: FILE_NAME, content };
         return json(route, 200, fileMetadata(store.file ?? { id: "dropped", name: FILE_NAME, content }));
       }
@@ -414,13 +413,17 @@ export async function attachOn(device: Device): Promise<void> {
   await expect(device.settings.syncState()).toContainText("succeeded");
 }
 
-export async function newDevice(browser: Browser, provider: ProviderFake, store: FakeStore): Promise<Device> {
-  const context = await browser.newContext();
+/** A page as one device: the provider's fake on its context, the clock set. */
+async function deviceOn(page: Page, context: BrowserContext, provider: ProviderFake, store: FakeStore): Promise<Device> {
   await provider.install(context, store);
-  const page = await context.newPage();
   const tracker = new Tracker(page, context);
   await tracker.setToday(DEFAULT_TODAY);
   return { tracker, settings: new ReplicaSettings(page, provider) };
+}
+
+export async function newDevice(browser: Browser, provider: ProviderFake, store: FakeStore): Promise<Device> {
+  const context = await browser.newContext();
+  return deviceOn(await context.newPage(), context, provider, store);
 }
 
 type Fixtures = { provider: ProviderFake; store: FakeStore; tracker: Tracker; settings: ReplicaSettings; secondDevice: () => Promise<Device> };
@@ -431,10 +434,7 @@ export const test = base.extend<Fixtures>({
     await use(new FakeStore());
   },
   tracker: async ({ page, context, provider, store }, use) => {
-    await provider.install(context, store);
-    const tracker = new Tracker(page, context);
-    await tracker.setToday(DEFAULT_TODAY);
-    await use(tracker);
+    await use((await deviceOn(page, context, provider, store)).tracker);
   },
   settings: async ({ page, provider }, use) => {
     await use(new ReplicaSettings(page, provider));

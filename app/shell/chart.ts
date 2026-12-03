@@ -5,9 +5,13 @@
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import type { AxisRange } from "../core/axis";
+import { compareDays, dailyGrid, type IsoDay } from "../core/days";
 import type { TrendPoint } from "../core/types";
 
-const DAY_MS = 86_400_000;
+/** uPlot's x: the day's UTC midnight in seconds. */
+function secondsOf(day: IsoDay): number {
+  return Date.parse(day + "T00:00:00Z") / 1000;
+}
 
 interface Palette {
   axis: string;
@@ -26,21 +30,17 @@ function themedAxis(palette: Palette, extra: uPlot.Axis): uPlot.Axis {
   return { stroke: palette.axis, grid: { stroke: palette.grid }, ticks: { stroke: palette.grid }, ...extra };
 }
 
+/** The entries on the core's daily grid from first to last day, a day
+ * without an entry left as a gap (null) so the line breaks honestly. */
 export function dailyGridSeries(entries: readonly { day: string; weight_kg: number }[]): uPlot.AlignedData {
   const weightByDay = new Map(entries.map((e) => [e.day, e.weight_kg]));
-  const dayStamps = entries.map((e) => Date.parse(e.day + "T00:00:00Z")).sort((a, b) => a - b);
-  const xs: number[] = [];
-  const ys: (number | null)[] = [];
-  for (let t = dayStamps[0]!; t <= dayStamps[dayStamps.length - 1]!; t += DAY_MS) {
-    const isoDay = new Date(t).toISOString().slice(0, 10);
-    xs.push(t / 1000);
-    ys.push(weightByDay.get(isoDay) ?? null);
-  }
-  return [xs, ys];
+  const days = entries.map((e) => e.day).sort(compareDays);
+  const grid = dailyGrid(days[0]!, days[days.length - 1]!);
+  return [grid.map(secondsOf), grid.map((day) => weightByDay.get(day) ?? null)];
 }
 
 export function trendGridSeries(points: readonly TrendPoint[]): uPlot.AlignedData {
-  return [points.map((p) => Date.parse(p.day + "T00:00:00Z") / 1000), points.map((p) => p.trend_kg)];
+  return [points.map((p) => secondsOf(p.day)), points.map((p) => p.trend_kg)];
 }
 
 /** Anything but two finite numbers with lo < hi is left to uPlot's own range. */

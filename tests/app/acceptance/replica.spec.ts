@@ -9,8 +9,8 @@ for (const provider of PROVIDER_FAKES) {
     test.use({ provider });
     scenarios(provider);
     moreScenarios(provider);
-    convergenceScenarios(provider);
-    faultScenarios(provider);
+    convergenceScenarios();
+    faultScenarios();
   });
 }
 
@@ -82,7 +82,7 @@ function recentRows(device: Device) {
   return device.tracker.page.locator("#recent-entries tbody tr");
 }
 
-function convergenceScenarios(_provider: ProviderFake): void {
+function convergenceScenarios(): void {
   test("Two devices converge on one record", async ({ tracker, settings, secondDevice }) => {
     const phone = { tracker, settings };
     const laptop = await secondDevice();
@@ -117,15 +117,15 @@ function convergenceScenarios(_provider: ProviderFake): void {
     expect(await phone.tracker.entriesOn(TODAY)).toMatchObject([{ weight_kg: 82.1, saved_at: "2026-07-21T19:02:00+00:00" }]);
   });
 
-  test("A lost upload heals itself at the next sync", async ({ tracker, settings, secondDevice, store }) => {
+  test("A replica write that was lost heals itself at the next sync", async ({ tracker, settings, secondDevice, store }) => {
     const phone = { tracker, settings };
     const laptop = await secondDevice();
     await attachOn(phone);
     await attachOn(laptop);
-    store.dropNextUpload = true;
+    store.dropNextWrite = true;
     await phone.tracker.openEntryScreen();
     await phone.tracker.log("82.4");
-    await expect.poll(() => store.dropNextUpload).toBe(false);
+    await expect.poll(() => store.dropNextWrite).toBe(false);
     expect(store.entriesOn(TODAY)).toEqual([]);
     await laptop.tracker.openEntryScreen();
     await laptop.tracker.log("82.6", "2026-07-19");
@@ -201,7 +201,7 @@ function convergenceScenarios(_provider: ProviderFake): void {
   });
 }
 
-function faultScenarios(_provider: ProviderFake): void {
+function faultScenarios(): void {
   test("An unreachable provider never blocks a save", async ({ tracker, settings, store }) => {
     await attachOn({ tracker, settings });
     await tracker.openEntryScreen();

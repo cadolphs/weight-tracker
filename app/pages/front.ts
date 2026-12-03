@@ -13,7 +13,7 @@ import { composeApp, registerServiceWorker } from "../shell/composition";
 import { graphControls, mountGraphSurface, studyInteraction, type GraphSurface } from "../shell/graph-surface";
 import { keepInSync, type Syncing } from "../shell/keep-in-sync";
 import { entriesTable } from "../shell/tables";
-import { confirmationText, glanceDisplayText, hintFor, REJECTION_MESSAGES } from "../shell/views";
+import { confirmationText, glanceDisplayText, hintFor, REJECTION_MESSAGES, replicaDisclosureText } from "../shell/views";
 import { requestPersistentStorageOnce } from "../shell/working-copy";
 
 const app = composeApp();
@@ -165,7 +165,7 @@ function sayWhereTheRecordLives(): void {
   const disclosure = document.getElementById("replica-disclosure");
   const replica = app.replica();
   if (disclosure === null || replica === null) return;
-  disclosure.textContent = `Your record and its trail live in this browser and in your ${replica.name}. Nothing the makers of this app operate ever holds them.`;
+  disclosure.textContent = replicaDisclosureText(replica.name);
 }
 
 function showInstallNudgeOnIphone(): void {
