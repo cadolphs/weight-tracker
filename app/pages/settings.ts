@@ -9,6 +9,7 @@ import { downloadDocument, readJsonFile } from "../shell/files";
 import type { ReplicaProvider } from "../shell/replica";
 import { keepInSync } from "../shell/keep-in-sync";
 import { clearSyncState, readSyncState, SYNC_STATE_KEY, type SyncState } from "../shell/sync";
+import { replicaDisclosureText } from "../shell/views";
 import { isStoragePersisted } from "../shell/working-copy";
 
 const app = composeApp();
@@ -110,7 +111,7 @@ function renderReplica(): void {
   const state = readSyncState();
   syncStateLine.textContent = syncStateText(state, attached);
   reauthoriseButton.hidden = state?.result !== "session_expired";
-  disclosure.textContent = `Your record and its trail live in this browser and in your ${attached.name}. Nothing the makers of this app operate ever holds them.`;
+  disclosure.textContent = replicaDisclosureText(attached.name);
 }
 
 async function attach(provider: ReplicaProvider): Promise<void> {

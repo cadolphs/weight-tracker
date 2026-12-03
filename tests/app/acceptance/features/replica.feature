@@ -65,9 +65,9 @@ Feature: A replica in storage the person owns
     Then today holds exactly one entry of 82.1 kg
 
   @driving_port @contract-shape:unbounded-preservation @US-025
-  Scenario: A lost upload heals itself at the next sync
+  Scenario: A replica write that was lost heals itself at the next sync
     Given his phone and his laptop are both attached to the same replica
-    And the phone's upload of today's 82.4 kg was lost
+    And the phone's write of today's 82.4 kg to the replica was lost
     And his laptop logged 82.6 kg on 19 July 2026
     When the phone opens the entry screen again
     Then the replica file carries both entries

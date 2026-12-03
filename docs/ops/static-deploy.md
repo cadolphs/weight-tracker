@@ -55,7 +55,8 @@ production-approval request with the privacy page as the policy URL.
 ## What the deploy ships
 
 - `index.html`, `graph/`, `settings/`, `stats/`, `privacy/`, `terms/`, the
-  hashed `assets/`, `manifest.webmanifest`, `icon.svg`, and `sw.js`.
+  hashed `assets/`, `manifest.webmanifest`, `icon.svg` with its PNG
+  rasters (`npm run icons` regenerates them from the SVG), and `sw.js`.
 - The service worker precaches the whole bundle under a cache name derived
   from the bundle's content, so every build replaces the previous shell;
   fetches are network-first with cache fallback, GET only.

@@ -36,6 +36,11 @@ export function glanceDisplayText(summary: GlanceSummary): string {
   return `${valueText} · ${rateGlyph(quantized)}${formatFixed(Math.abs(quantized), 2)} kg/week`;
 }
 
+/** Where the record lives once a replica is attached (ADR-016 disclosure). */
+export function replicaDisclosureText(providerName: string): string {
+  return `Your record and its trail live in this browser and in your ${providerName}. Nothing the makers of this app operate ever holds them.`;
+}
+
 export const REJECTION_MESSAGES: Readonly<Record<RejectionReason, string>> = {
   out_of_range: "The value must be between 30.0 and 250.0 kg.",
   bad_precision: "The value is finer than the 0.1 kg scale.",

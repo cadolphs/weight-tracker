@@ -17,9 +17,9 @@ const LABELS: Record<string, string> = {
 };
 
 async function boot(): Promise<void> {
-  const document_ = await app.workingCopy.read();
+  const workingCopy = await app.workingCopy.read();
   const today = deviceLocalDay(app.clock);
-  const report = kpiReport(document_.events, today);
+  const report = kpiReport(workingCopy.events, today);
   const list = document.getElementById("kpi-counters")!;
   for (const [key, label] of Object.entries(LABELS)) {
     const term = document.createElement("dt");
