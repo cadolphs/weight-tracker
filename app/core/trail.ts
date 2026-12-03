@@ -32,7 +32,7 @@ const STUDY_VOCABULARY: readonly [string, ReadonlySet<string>][] = [
   ["value", STUDY_VALUES],
 ];
 
-export interface StudySignal {
+export interface StudySignal extends Readonly<Record<string, unknown>> {
   readonly surface: string;
   readonly control: string;
   readonly value: string;

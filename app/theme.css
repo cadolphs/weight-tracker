@@ -1,0 +1,261 @@
+/* Calm visual theme (US-008/US-009, ADR-007). CUBE-lite layers:
+   Tokens > Global > Composition > Utility (empty) > Block > Exception.
+   Self-contained: no imports, no outside requests, system fonts only. */
+
+/* ---- Tokens (DDD-4, G-4 contract): light :root, dim-light override ---- */
+:root {
+  color-scheme: light dark;
+  --bg: #FAFAF8;
+  --text: #1A1A1A;
+  --text-muted: #555555;
+  --border: #767676;
+  --link: #1F5C99;
+  --btn-bg: #1A1A1A;
+  --btn-text: #FAFAF8;
+  --chart-axis: #444444;
+  --chart-grid: #8A8A8A;
+  --chart-raw: #2E5E9E;
+  --chart-trend: #8F5B00;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161A;
+    --text: #E8E6E3;
+    --text-muted: #A5A29C;
+    --border: #6B6F76;
+    --link: #7FB0E8;
+    --btn-bg: #E8E6E3;
+    --btn-text: #14161A;
+    --chart-axis: #A5A29C;
+    --chart-grid: #6B6F76;
+    --chart-raw: #6FA8DC;
+    --chart-trend: #D9A441;
+  }
+}
+
+/* ---- Global: reset, typography, base elements ---- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  margin-block: 0 var(--space-3);
+}
+
+a {
+  color: var(--link);
+}
+
+label {
+  display: block;
+  color: var(--text-muted);
+  margin-block-end: var(--space-1);
+}
+
+input,
+button {
+  min-height: 44px;
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+}
+
+button {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid var(--btn-bg);
+  border-radius: var(--space-1);
+  padding: var(--space-1) var(--space-4);
+}
+
+/* ---- Composition: the one main-column flow primitive ---- */
+main {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-3) var(--space-5);
+}
+
+main > * + * {
+  margin-block-start: var(--space-3);
+}
+
+/* ---- Utility: deliberately empty (ADR-007) ---- */
+
+/* ---- Block: id/element-keyed rules, zero new classes ---- */
+#weight {
+  font-size: 1.5rem;
+}
+
+#trend-glance {
+  font-size: 1.125rem;
+}
+
+/* The date row (US-013, D-25): the box itself is already the global
+   `input { min-height: 44px; width: 100% }`, so the row is born comfortable and
+   value-independent -- all it still needs is the gap the form has no rule for,
+   which would otherwise leave "Weight (kg)" flush against the picker. */
+#entry-date {
+  margin-block-end: var(--space-3);
+}
+
+/* The one hint line (US-014, D-24/D-25), which absorbed the yesterday anchor.
+   It now changes DURING the session -- anchor, "Editing ...", "No entry ... yet"
+   -- and ships empty, so its height is reserved rather than earned: an empty
+   line still holds one line of the body's own leading and the entry form never
+   jumps under the thumb. Same technique as #home-graph #chart below. */
+#entry-hint {
+  color: var(--text-muted);
+  margin-block: var(--space-1) 0;
+  min-height: 1.5em;
+}
+
+#save-feedback {
+  margin-block: var(--space-2) 0;
+}
+
+#view-toggle,
+#scale-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Front-page ambient graph (US-010, ADR-008): the morning picture rests in the
+   same quiet column -- tokens only, controls keep the global 44px comfort; the
+   chart canvas holds its place so the entry form never jumps under the thumb. */
+#home-graph #chart {
+  min-height: 320px;
+}
+
+#view-toggle button,
+#scale-picker button {
+  padding: var(--space-1) var(--space-2);
+}
+
+/* Entries tables (US-011/US-012, D9; trend column US-016, D-39): quiet
+   display-only rows in the one shared grammar -- neutral ink, hairline
+   separation, no affordances to dress. Both weight columns are right-aligned on
+   TABULAR figures so decimal points line up down the column: reading how the
+   trend moved is a subtraction, and a subtraction wants aligned digits. */
+#recent-entries,
+#history-entries {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: var(--space-3) 0;
+  color: var(--text-muted);
+}
+
+#recent-entries th,
+#history-entries th,
+#recent-entries td,
+#history-entries td {
+  padding-block: var(--space-1);
+  border-top: 1px solid var(--border);
+  font-weight: 400;
+  text-align: left;
+}
+
+#recent-entries th:not(:first-child),
+#history-entries th:not(:first-child),
+#recent-entries td:not(:first-child),
+#history-entries td:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Exception: state via attributes, never new classes ---- */
+[hidden] {
+  display: none;
+}
+
+/* Toggle controls rest as quiet outlines; the pressed one is told apart by
+   FILL (outline -> solid) and WEIGHT (regular -> bold), never color alone.
+   Both looks come from the same tokens, so both schemes keep the promise. */
+[aria-pressed] {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 400;
+}
+
+[aria-pressed="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border-color: var(--btn-bg);
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* ---- Block, ADR-016 additions: settings, the disclosure, the nudge, the report ---- */
+#replica-disclosure,
+#install-nudge,
+#storage-state,
+#record-summary,
+#kpi-week {
+  color: var(--text-muted);
+}
+
+#install-nudge,
+#import-feedback {
+  margin-block: var(--space-2) 0;
+}
+
+#kpi-counters {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+#kpi-counters dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#kpi-json {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  margin-block-start: var(--space-5);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+footer a + a {
+  margin-inline-start: var(--space-3);
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weight Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./app/theme.css">
+  <script type="module" src="./app/pages/front.ts"></script>
+</head>
+<body>
+  <main>
+    <h1>Log today's weight</h1>
+    <form method="post" action="#">
+      <label for="entry-date">Date</label>
+      <input type="date" id="entry-date">
+      <label for="weight">Weight (kg)</label>
+      <input id="weight" name="weight" inputmode="decimal" autocomplete="off" autofocus>
+      <p id="entry-hint"></p>
+      <button type="submit">Save</button>
+      <p id="save-feedback" role="alert" hidden></p>
+    </form>
+    <p><a href="./graph/">History</a></p>
+    <p id="replica-disclosure">Your record lives only in this browser, on this device. Nothing the makers of this app operate ever holds it. <a href="./settings/">Export a copy</a> to keep it safe.</p>
+    <p id="install-nudge" hidden>On an iPhone, add this page to your Home Screen (Share, then Add to Home Screen) so Safari does not clear your record after a week away.</p>
+  </main>
+  <footer>
+    <a href="./settings/">Settings</a><a href="./privacy/">Privacy</a><a href="./terms/">Terms</a>
+  </footer>
+</body>
+</html>
