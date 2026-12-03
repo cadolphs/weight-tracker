@@ -185,8 +185,26 @@ export const GOOGLE_DRIVE_FAKE: ProviderFake = {
   },
 };
 
+// ---- Dropbox -----------------------------------------------------------------
+
+export const DROPBOX_FAKE: ProviderFake = {
+  kind: "dropbox",
+  name: "Dropbox",
+  origins: ["https://www.dropbox.com", "https://api.dropboxapi.com", "https://content.dropboxapi.com"],
+  async install(context, store) {
+    for (const origin of this.origins) {
+      await context.route(`${origin}/**`, async (route) => {
+        const url = new URL(route.request().url());
+        store.requests.push(`${route.request().method()} ${url.origin}${url.pathname}`);
+        if (!store.reachable) return route.abort("connectionrefused");
+        return json(route, 404, { error_summary: `the fake does not serve ${url.pathname}` });
+      });
+    }
+  },
+};
+
 /** Every replica kind the app offers; the scenarios run once per entry. */
-export const PROVIDER_FAKES: readonly ProviderFake[] = [GOOGLE_DRIVE_FAKE];
+export const PROVIDER_FAKES: readonly ProviderFake[] = [GOOGLE_DRIVE_FAKE, DROPBOX_FAKE];
 
 // ---- the settings page, replica section ---------------------------------------
 
