@@ -11,7 +11,7 @@ import type { Entry } from "../../../../app/core/types";
 
 export const DEFAULT_TODAY = "2026-07-21";
 
-export interface Universe extends Record<string, unknown> {
+export interface Universe {
   entries: Entry[];
   report: KpiReport;
 }
@@ -62,7 +62,7 @@ export class Tracker {
     this.nowMs = Date.parse(`${day}T${time}:00Z`);
     await this.installClock();
     await this.page.evaluate((fixedNow: number) => {
-      window.__weightTrackerHooks!.clock = { now: () => new Date(fixedNow) };
+      window.__weightTrackerHooks!.clock!.now = () => new Date(fixedNow);
     }, this.nowMs);
   }
 
@@ -139,7 +139,7 @@ export class Tracker {
   }
 
   async recordEntries(): Promise<Entry[]> {
-    return (await this.exportDocument()).entries;
+    return [...(await this.exportDocument()).entries];
   }
 
   async entriesOn(day: string): Promise<Entry[]> {
