@@ -6,7 +6,7 @@ import * as fc from "fast-check";
 import { pictureOf, trendlessPictureOf, RECENT_LIST_ENTRIES } from "../../../app/core/picture";
 import { trendSeries } from "../../../app/core/trend";
 import { addDays, daysBetween, oneCalendarYearEarlier, dayLabel } from "../../../app/core/days";
-import { entryRow, glanceDisplayText, hintFor } from "../../../app/core/views";
+import { entryRow, glanceDisplayText, hintFor } from "../../../app/shell/views";
 import { formatFixed } from "../../../app/core/format";
 import { entrySets, seeds, shuffled, weights } from "./arbitraries";
 import { entry } from "./arbitraries";
@@ -99,16 +99,15 @@ describe("rows and the glance line speak one grammar (ADR-013)", () => {
   });
 
   test("hintFor speaks three mutually exclusive states and never reads the clock", () => {
-    const dayBefore = (d: string) => addDays(d, -1);
     const today = "2026-07-24";
-    expect(hintFor("", today, { "2026-07-23": 82.3 }, dayBefore)).toBe("yesterday: 82.3 kg");
-    expect(hintFor(today, today, { "2026-07-23": 82.3 }, dayBefore)).toBe("yesterday: 82.3 kg");
-    expect(hintFor(today, today, {}, dayBefore)).toBeNull();
-    expect(hintFor("2026-07-20", today, { "2026-07-20": 82.3 }, dayBefore)).toBe("Editing Mon 20 Jul — was 82.3 kg");
-    expect(hintFor("2026-07-19", today, { "2026-07-20": 82.3 }, dayBefore)).toBe("No entry for Sun 19 Jul yet");
+    expect(hintFor("", today, { "2026-07-23": 82.3 })).toBe("yesterday: 82.3 kg");
+    expect(hintFor(today, today, { "2026-07-23": 82.3 })).toBe("yesterday: 82.3 kg");
+    expect(hintFor(today, today, {})).toBeNull();
+    expect(hintFor("2026-07-20", today, { "2026-07-20": 82.3 })).toBe("Editing Mon 20 Jul — was 82.3 kg");
+    expect(hintFor("2026-07-19", today, { "2026-07-20": 82.3 })).toBe("No entry for Sun 19 Jul yet");
     fc.assert(fc.property(fc.integer({ min: -400, max: 0 }), weights, (o, kg) => {
       const picked = addDays(today, o);
-      const line = hintFor(picked, today, { [picked]: kg }, dayBefore);
+      const line = hintFor(picked, today, { [picked]: kg });
       if (o === 0) expect(line).toBeNull();
       else expect(line).toBe(`Editing ${dayLabel(picked)} — was ${formatFixed(kg, 1)} kg`);
     }));

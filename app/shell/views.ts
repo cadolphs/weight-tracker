@@ -1,9 +1,10 @@
-// Phrasing of the core's numbers (the shell's wording, ported from web/views.py
-// and the templates' inline script). Pure: strings in, strings out.
-import { dayLabel, type IsoDay } from "./days";
-import { formatFixed } from "./format";
-import { quantizeRate, rateGlyph, type GlanceSummary } from "./glance";
-import type { RejectionReason } from "./types";
+// Phrasing of the core's numbers: the shell's wording, ported from
+// web/views.py and the templates' inline script. The core returns numbers
+// and reasons; every display string lives here. Pure: values in, strings out.
+import { addDays, dayLabel, type IsoDay } from "../core/days";
+import { formatFixed } from "../core/format";
+import { quantizeRate, rateGlyph, type GlanceSummary } from "../core/glance";
+import type { RejectionReason } from "../core/types";
 
 export const ENTRY_COLUMN_HEADINGS = ["Date", "Raw (kg)", "Trend (kg)"] as const;
 export const RAW_DECIMALS = 1;
@@ -47,14 +48,9 @@ export const REJECTION_MESSAGES: Readonly<Record<RejectionReason, string>> = {
 /** The one hint line beside the weight field: yesterday's anchor on today,
  * the stored value offered back on a day the record holds, the gap admitted
  * otherwise; null when there is nothing to say. */
-export function hintFor(
-  selectedDay: string,
-  deviceToday: IsoDay,
-  weightsByDay: Readonly<Record<string, number>>,
-  dayBefore: (day: IsoDay) => IsoDay,
-): string | null {
+export function hintFor(selectedDay: string, deviceToday: IsoDay, weightsByDay: Readonly<Record<string, number>>): string | null {
   if (!selectedDay || selectedDay === deviceToday) {
-    const yesterdayKg = weightsByDay[dayBefore(deviceToday)];
+    const yesterdayKg = weightsByDay[addDays(deviceToday, -1)];
     return yesterdayKg === undefined ? null : `yesterday: ${formatFixed(yesterdayKg, 1)} kg`;
   }
   const storedKg = weightsByDay[selectedDay];

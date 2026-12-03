@@ -3,18 +3,17 @@
 // the working copy; every change is one atomic step on it (a save is the pure
 // save flow applied inside that step), and the page holds what the step
 // returned until the next step or the next sync.
-import { addDays } from "../core/days";
 import type { Document } from "../core/document";
 import { canonicalJson } from "../core/merge";
 import type { Picture } from "../core/picture";
 import { applySave, type SaveOutcome, type SaveRequest } from "../core/save";
 import { markEvent } from "../core/trail-write";
-import { glanceDisplayText, hintFor } from "../core/views";
 import { deviceLocalDay, stampNow } from "../shell/clock";
 import { composeApp, registerServiceWorker } from "../shell/composition";
 import { graphControls, mountGraphSurface, studyInteraction, type GraphSurface } from "../shell/graph-surface";
 import { keepInSync, type Syncing } from "../shell/keep-in-sync";
 import { entriesTable } from "../shell/tables";
+import { confirmationText, glanceDisplayText, hintFor, REJECTION_MESSAGES } from "../shell/views";
 import { requestPersistentStorageOnce } from "../shell/working-copy";
 
 const app = composeApp();
@@ -38,7 +37,7 @@ async function hold(step: (held: Document) => Document): Promise<void> {
 }
 
 function paintHint(): void {
-  const line = hintFor(dateInput.value, today(), picture.record_weights, (day) => addDays(day, -1));
+  const line = hintFor(dateInput.value, today(), picture.record_weights);
   entryHint.textContent = line === null ? "" : line;
 }
 
@@ -138,13 +137,13 @@ async function save(event: SubmitEvent): Promise<void> {
   feedback.hidden = false;
   if (outcome.outcome === "saved") {
     void requestPersistentStorageOnce();
-    feedback.textContent = outcome.confirmation;
+    feedback.textContent = confirmationText(outcome.day, outcome.weight_kg);
     weightInput.value = "";
     dateInput.value = today();
     repaint();
     void syncing.sync();
   } else {
-    feedback.textContent = outcome.message;
+    feedback.textContent = REJECTION_MESSAGES[outcome.reason];
     weightInput.value = outcome.echo;
   }
   weightInput.focus();

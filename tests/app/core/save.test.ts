@@ -19,7 +19,7 @@ describe("applySave: the save flow as a pure function of the document", () => {
     const result = applySave(emptyDocument(), request());
     expect(result.outcome).toBe("saved");
     if (result.outcome !== "saved") return;
-    expect(result.confirmation).toBe("Saved: 82.4 kg — Tue 21 Jul");
+    expect(result).toMatchObject({ day: "2026-07-21", weight_kg: 82.4 });
     expect(result.document.entries).toEqual([
       { day: "2026-07-21", weight_kg: 82.4, saved_at: NOW, entry_ms: 4200 },
     ]);
@@ -49,14 +49,14 @@ describe("applySave: the save flow as a pure function of the document", () => {
   });
 
   test.each([
-    ["824", "out_of_range", "The value must be between 30.0 and 250.0 kg."],
-    ["82.45", "bad_precision", "The value is finer than the 0.1 kg scale."],
-    ["eighty two", "not_a_weight", "That is not a weight."],
-    ["", "missing_value", "A weight is required."],
-  ])("a rejected weight %s leaves the document untouched", (weight, reason, message) => {
+    ["824", "out_of_range"],
+    ["82.45", "bad_precision"],
+    ["eighty two", "not_a_weight"],
+    ["", "missing_value"],
+  ])("a rejected weight %s leaves the document untouched", (weight, reason) => {
     const before: Document = emptyDocument();
     const result = applySave(before, request({ weight }));
-    expect(result).toEqual({ outcome: "rejected", reason, message, echo: weight });
+    expect(result).toEqual({ outcome: "rejected", reason, echo: weight });
   });
 
   test("the future stays closed and an unrecognisable date is refused", () => {

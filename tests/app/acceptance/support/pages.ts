@@ -52,7 +52,6 @@ export function rowText(row: Row): string {
 
 export const label = (day: string) => dayLabel(day);
 export const fixed = formatFixed;
-export const dayBefore = (day: string) => addDays(day, -1);
 
 /** A record falling by 0.1 kg a day over the two weeks before `today`. */
 export function fallingFortnight(today: string): { day: string; kg: number }[] {

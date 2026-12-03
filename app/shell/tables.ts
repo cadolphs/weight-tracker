@@ -1,8 +1,9 @@
 // The one entries-table grammar both surfaces render: Date | Raw (kg) |
 // Trend (kg), display-only rows, `kg` stated once per column heading.
+import { compareDays } from "../core/days";
 import type { Picture } from "../core/picture";
 import type { Entry } from "../core/types";
-import { ENTRY_COLUMN_HEADINGS, entryRow } from "../core/views";
+import { ENTRY_COLUMN_HEADINGS, entryRow } from "./views";
 
 export function entriesTable(id: string, label: string, entries: readonly Entry[], picture: Picture): HTMLTableElement {
   const table = document.createElement("table");
@@ -32,5 +33,5 @@ export function entriesTable(id: string, label: string, entries: readonly Entry[
 }
 
 export function newestFirst(entries: readonly Entry[]): Entry[] {
-  return [...entries].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+  return [...entries].sort((a, b) => compareDays(b.day, a.day));
 }
