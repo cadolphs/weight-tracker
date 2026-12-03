@@ -208,6 +208,7 @@ export function googleDriveProvider(clientId: string, clock: Clock): ReplicaProv
     },
     available: () => clientId !== "",
     attached: () => readStoredSession(kind) !== null,
+    returningFromAttach: () => false,
     async attach() {
       // Always from a gesture, always with a visible chooser: the quiet
       // renewal (prompt "") is what sync tries on its own first.

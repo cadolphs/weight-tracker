@@ -179,4 +179,8 @@ importInput.addEventListener("change", () => void importDocument());
 renderReplica();
 void refreshSummary().then(() => {
   document.documentElement.dataset["ready"] = "true";
+  // A provider whose consent lives on its own site sent the person back here
+  // mid-attach: finish that attach (and the first sync) now.
+  const returning = app.providers.find((provider) => provider.returningFromAttach());
+  if (returning !== undefined) void attach(returning);
 });
