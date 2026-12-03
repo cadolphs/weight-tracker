@@ -72,7 +72,7 @@ export async function syncOnce(deps: SyncDependencies): Promise<SyncOutcome> {
   if (reconciled.outcome === "refused") return finish("refused", null, reconciled.problem);
   if (canonicalJson(reconciled.document) !== canonicalJson(held)) await deps.workingCopy.write(reconciled.document);
   try {
-    await deps.replica.write(reconciled.document);
+    if (!reconciled.replicaUpToDate) await deps.replica.write(reconciled.document);
   } catch (failure) {
     return finish(failureOf(failure), reconciled.document);
   }

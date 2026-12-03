@@ -7,10 +7,12 @@ import type { Picture } from "../core/picture";
 import { applySave } from "../core/save";
 import { markEvent } from "../core/trail-write";
 import type { StudySignal } from "../core/trail";
+import { canonicalJson } from "../core/merge";
 import { glanceDisplayText, hintFor } from "../core/views";
 import { deviceLocalDay, stampNow } from "../shell/clock";
 import { composeApp, registerServiceWorker } from "../shell/composition";
 import { graphControls, mountGraphSurface, type GraphSurface } from "../shell/graph-surface";
+import { syncOnce } from "../shell/sync";
 import { entriesTable } from "../shell/tables";
 import { requestPersistentStorage } from "../shell/working-copy";
 
@@ -131,11 +133,50 @@ async function save(event: SubmitEvent): Promise<void> {
     weightInput.value = "";
     dateInput.value = today();
     paintHint();
+    void syncWithReplica();
   } else {
     feedback.textContent = outcome.message;
     weightInput.value = outcome.echo;
   }
   weightInput.focus();
+}
+
+/** Repaint everything the picture feeds after the working copy changed
+ * under the page (a sync brought entries from the replica). */
+function repaintFromWorkingCopy(): void {
+  picture = app.pictureOrDegrade(workingCopy.entries);
+  refreshGlance();
+  refreshRecentList();
+  refreshDateRowBound();
+  mountGraphIfRecorded();
+  graph?.repaint();
+  paintHint();
+}
+
+// ---- sync with the replica (ADR-016): on open, after each save, on coming
+// back online. Never awaited by a save; never blocks the morning entry. One
+// sync at a time, the next queued behind it.
+let syncing: Promise<void> = Promise.resolve();
+function syncWithReplica(): Promise<void> {
+  const replica = app.replica();
+  if (replica === null) return Promise.resolve();
+  syncing = syncing.then(async () => {
+    const outcome = await syncOnce({ clock: app.clock, workingCopy: app.workingCopy, replica, inMemory: workingCopy });
+    if (outcome.document !== null && canonicalJson(outcome.document) !== canonicalJson(workingCopy)) {
+      workingCopy = outcome.document;
+      repaintFromWorkingCopy();
+    }
+  });
+  return syncing;
+}
+
+/** The no-replica disclosure (ADR-016) gives way to where the record lives
+ * once a replica is attached. */
+function sayWhereTheRecordLives(): void {
+  const disclosure = document.getElementById("replica-disclosure");
+  const replica = app.replica();
+  if (disclosure === null || replica === null) return;
+  disclosure.textContent = `Your record and its trail live in this browser and in your ${replica.name}. Nothing the makers of this app operate ever holds them.`;
 }
 
 function showInstallNudgeOnIphone(): void {
@@ -161,8 +202,11 @@ async function boot(): Promise<void> {
   window.addEventListener("pageshow", reframeIfTheDeviceDayMovedOn);
   entryForm.addEventListener("submit", (event) => void save(event));
   showInstallNudgeOnIphone();
+  sayWhereTheRecordLives();
+  window.addEventListener("online", () => void syncWithReplica());
   document.documentElement.dataset["ready"] = "true";
   registerServiceWorker();
+  void syncWithReplica();
 }
 
 void boot();

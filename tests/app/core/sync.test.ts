@@ -11,7 +11,7 @@ const doc = (entries: Entry[]): Document => ({ format_version: FORMAT_VERSION, e
 describe("reconcile(working copy, what the replica held) (ADR-016 sync)", () => {
   test("a replica with no file yet yields the working copy to write back", () => {
     const held = doc([entry("2026-07-21", 82.4, "2026-07-21T06:45:00+00:00")]);
-    expect(reconcile(held, { kind: "missing" })).toEqual({ outcome: "merged", document: held, replicaWasMissing: true });
+    expect(reconcile(held, { kind: "missing" })).toEqual({ outcome: "merged", document: held, replicaUpToDate: false });
   });
 
   test("a readable replica is merged: per day the later save wins, no entry lost", () => {
@@ -25,11 +25,21 @@ describe("reconcile(working copy, what the replica held) (ADR-016 sync)", () => 
       events: [],
     };
     const outcome = reconcile(held, { kind: "content", raw: replica });
-    expect(outcome).toMatchObject({ outcome: "merged", replicaWasMissing: false });
+    expect(outcome).toMatchObject({ outcome: "merged", replicaUpToDate: false });
     expect(outcome.outcome === "merged" && outcome.document.entries).toEqual([
       entry("2026-07-19", 82.6, "2026-07-19T06:45:00+00:00"),
       entry("2026-07-21", 82.1, "2026-07-21T19:02:00+00:00"),
     ]);
+  });
+
+  test("a replica already holding the merged document needs no write", () => {
+    const held = doc([entry("2026-07-21", 82.4, "2026-07-21T06:45:00+00:00")]);
+    const same = { format_version: 1, entries: [{ saved_at: "2026-07-21T06:45:00+00:00", day: "2026-07-21", weight_kg: 82.4, entry_ms: null }], events: [] };
+    expect(reconcile(held, { kind: "content", raw: same })).toEqual({ outcome: "merged", document: held, replicaUpToDate: true });
+    const behind = doc([]);
+    expect(reconcile(behind, { kind: "content", raw: same })).toMatchObject({ outcome: "merged", replicaUpToDate: true });
+    const ahead = doc([entry("2026-07-21", 82.4, "2026-07-21T06:45:00+00:00"), entry("2026-07-20", 82.0, "2026-07-20T06:45:00+00:00")]);
+    expect(reconcile(ahead, { kind: "content", raw: same })).toMatchObject({ outcome: "merged", replicaUpToDate: false });
   });
 
   test("a replica file the app cannot trust is refused and nothing is written anywhere", () => {
@@ -45,7 +55,8 @@ describe("reconcile(working copy, what the replica held) (ADR-016 sync)", () => 
     fc.assert(
       fc.property(entries, entries, (a, b) => {
         const outcome = reconcile(doc(a), { kind: "content", raw: doc(b) });
-        expect(outcome).toEqual({ outcome: "merged", document: merge(doc(a), doc(b)), replicaWasMissing: false });
+        const expected = merge(doc(a), doc(b));
+        expect(outcome).toEqual({ outcome: "merged", document: expected, replicaUpToDate: JSON.stringify(expected) === JSON.stringify(doc(b)) });
       }),
     );
   });

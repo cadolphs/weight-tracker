@@ -209,8 +209,9 @@ export function googleDriveProvider(clientId: string, clock: Clock): ReplicaProv
     available: () => clientId !== "",
     attached: () => readStoredSession(kind) !== null,
     async attach() {
-      const held = readStoredSession(kind);
-      await requestToken(held === null ? "select_account" : "");
+      // Always from a gesture, always with a visible chooser: the quiet
+      // renewal (prompt "") is what sync tries on its own first.
+      await requestToken("select_account");
     },
     async detach() {
       const held = readStoredSession(kind);
@@ -218,7 +219,13 @@ export function googleDriveProvider(clientId: string, clock: Clock): ReplicaProv
       if (held === null) return;
       try {
         await loadProviderScript(GIS_SCRIPT);
-        window.google?.accounts.oauth2.revoke(held.access_token);
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 3000);
+          window.google?.accounts.oauth2.revoke(held.access_token, () => {
+            clearTimeout(timer);
+            resolve();
+          });
+        });
       } catch {
         // Revocation is a courtesy; the token is short-lived and forgotten.
       }
