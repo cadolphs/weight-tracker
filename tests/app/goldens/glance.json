@@ -1,0 +1,146 @@
+{
+ "quantized": [
+  {
+   "rate": 0.0,
+   "quantized": 0.0,
+   "glyph": "→"
+  },
+  {
+   "rate": -0.0,
+   "quantized": 0.0,
+   "glyph": "→"
+  },
+  {
+   "rate": 0.125,
+   "quantized": 0.1,
+   "glyph": "↑"
+  },
+  {
+   "rate": -0.075,
+   "quantized": -0.05,
+   "glyph": "↓"
+  },
+  {
+   "rate": 0.025,
+   "quantized": 0.0,
+   "glyph": "→"
+  },
+  {
+   "rate": -0.022938288467628354,
+   "quantized": 0.0,
+   "glyph": "→"
+  },
+  {
+   "rate": 0.3,
+   "quantized": 0.30000000000000004,
+   "glyph": "↑"
+  },
+  {
+   "rate": -0.25,
+   "quantized": -0.25,
+   "glyph": "↓"
+  },
+  {
+   "rate": 0.0749999,
+   "quantized": 0.05,
+   "glyph": "↑"
+  },
+  {
+   "rate": 0.075,
+   "quantized": 0.05,
+   "glyph": "↑"
+  },
+  {
+   "rate": -0.125,
+   "quantized": -0.1,
+   "glyph": "↓"
+  },
+  {
+   "rate": 0.175,
+   "quantized": 0.15000000000000002,
+   "glyph": "↑"
+  },
+  {
+   "rate": 0.225,
+   "quantized": 0.2,
+   "glyph": "↑"
+  },
+  {
+   "rate": -0.225,
+   "quantized": -0.2,
+   "glyph": "↓"
+  },
+  {
+   "rate": 1.0,
+   "quantized": 1.0,
+   "glyph": "↑"
+  },
+  {
+   "rate": -1.0,
+   "quantized": -1.0,
+   "glyph": "↓"
+  },
+  {
+   "rate": 0.049,
+   "quantized": 0.05,
+   "glyph": "↑"
+  },
+  {
+   "rate": 0.051,
+   "quantized": 0.05,
+   "glyph": "↑"
+  },
+  {
+   "rate": 0.2500000001,
+   "quantized": 0.25,
+   "glyph": "↑"
+  },
+  {
+   "rate": -0.2499999999,
+   "quantized": -0.25,
+   "glyph": "↓"
+  }
+ ],
+ "texts": [
+  {
+   "trend_kg": 82.3,
+   "rate": -0.25,
+   "text": "Trend: 82.3 kg · ↓0.25 kg/week"
+  },
+  {
+   "trend_kg": 82.0,
+   "rate": 0.0,
+   "text": "Trend: 82.0 kg · →0.00 kg/week"
+  },
+  {
+   "trend_kg": 82.34,
+   "rate": null,
+   "text": "Trend: 82.3 kg"
+  },
+  {
+   "trend_kg": 82.25,
+   "rate": -0.0,
+   "text": "Trend: 82.2 kg · →0.00 kg/week"
+  },
+  {
+   "trend_kg": 82.35,
+   "rate": 0.3,
+   "text": "Trend: 82.3 kg · ↑0.30 kg/week"
+  },
+  {
+   "trend_kg": 82.375,
+   "rate": 0.125,
+   "text": "Trend: 82.4 kg · ↑0.10 kg/week"
+  },
+  {
+   "trend_kg": 81.95,
+   "rate": -0.022938288467628354,
+   "text": "Trend: 82.0 kg · →0.00 kg/week"
+  },
+  {
+   "trend_kg": 82.449999999,
+   "rate": 0.1,
+   "text": "Trend: 82.4 kg · ↑0.10 kg/week"
+  }
+ ]
+}

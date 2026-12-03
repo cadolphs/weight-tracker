@@ -1,0 +1,32 @@
+{
+  "name": "weight-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Weight tracker: a static app with the record as a working copy on the device (ADR-016).",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.app.json --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:acceptance": "playwright test",
+    "mutate": "stryker run",
+    "goldens": "uv run python scripts/goldens/generate.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^26.6.11",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "uplot": "^1.6.32"
+  }
+}

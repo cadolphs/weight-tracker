@@ -1,0 +1,612 @@
+{
+ "today": "2026-07-21",
+ "weights": [
+  {
+   "raw": "82.4",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "82",
+   "outcome": {
+    "kg": 82.0
+   }
+  },
+  {
+   "raw": "82.40",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "82.",
+   "outcome": {
+    "kg": 82.0
+   }
+  },
+  {
+   "raw": "+82.4",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "8.24E1",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "1e2",
+   "outcome": {
+    "kg": 100.0
+   }
+  },
+  {
+   "raw": "0082.4",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": " 82.4 ",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "\t82.4\n",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "30.0",
+   "outcome": {
+    "kg": 30.0
+   }
+  },
+  {
+   "raw": "250.0",
+   "outcome": {
+    "kg": 250.0
+   }
+  },
+  {
+   "raw": "29.9",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "250.1",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "824",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "8.2",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": ".5",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "-82.4",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "81.234",
+   "outcome": {
+    "reason": "bad_precision"
+   }
+  },
+  {
+   "raw": "82.45",
+   "outcome": {
+    "reason": "bad_precision"
+   }
+  },
+  {
+   "raw": "82.450",
+   "outcome": {
+    "reason": "bad_precision"
+   }
+  },
+  {
+   "raw": "82.05",
+   "outcome": {
+    "reason": "bad_precision"
+   }
+  },
+  {
+   "raw": "100.0",
+   "outcome": {
+    "kg": 100.0
+   }
+  },
+  {
+   "raw": "100",
+   "outcome": {
+    "kg": 100.0
+   }
+  },
+  {
+   "raw": "1E2",
+   "outcome": {
+    "kg": 100.0
+   }
+  },
+  {
+   "raw": "2.5e1",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "25e0",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "0.5e2",
+   "outcome": {
+    "kg": 50.0
+   }
+  },
+  {
+   "raw": "250.00",
+   "outcome": {
+    "kg": 250.0
+   }
+  },
+  {
+   "raw": "30",
+   "outcome": {
+    "kg": 30.0
+   }
+  },
+  {
+   "raw": "eighty two",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "82,4",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "0x52",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "Infinity",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "NaN",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "inf",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "-inf",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "nan",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "",
+   "outcome": {
+    "reason": "missing_value"
+   }
+  },
+  {
+   "raw": "   ",
+   "outcome": {
+    "reason": "missing_value"
+   }
+  },
+  {
+   "raw": "82.4kg",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "82 4",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "8.2.4",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "--82",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "+-82",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "e2",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": ".",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "-",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "+",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "1e",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "1e+",
+   "outcome": {
+    "reason": "not_a_weight"
+   }
+  },
+  {
+   "raw": "1_2",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "8_2.4",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "٨٢.٤",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "０.1",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "82.4 ",
+   "outcome": {
+    "kg": 82.4
+   }
+  },
+  {
+   "raw": "1e400",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "0e5",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "1e-400",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "250.0001",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "29.99999",
+   "outcome": {
+    "reason": "out_of_range"
+   }
+  },
+  {
+   "raw": "82.4000000000000000000000000000001",
+   "outcome": {
+    "kg": 82.4
+   }
+  }
+ ],
+ "dates": [
+  {
+   "raw": "2026-07-21",
+   "outcome": {
+    "day": "2026-07-21"
+   }
+  },
+  {
+   "raw": "2026-07-22",
+   "outcome": {
+    "day": "2026-07-22"
+   }
+  },
+  {
+   "raw": "2026-07-23",
+   "outcome": {
+    "reason": "future_date"
+   }
+  },
+  {
+   "raw": "2026-07-20",
+   "outcome": {
+    "day": "2026-07-20"
+   }
+  },
+  {
+   "raw": "2025-01-01",
+   "outcome": {
+    "day": "2025-01-01"
+   }
+  },
+  {
+   "raw": "2026-02-29",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2024-02-29",
+   "outcome": {
+    "day": "2024-02-29"
+   }
+  },
+  {
+   "raw": "2026-13-01",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2026-00-10",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2026-07-32",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2026-7-21",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "20260721",
+   "outcome": {
+    "day": "2026-07-21"
+   }
+  },
+  {
+   "raw": "2026-W30-1",
+   "outcome": {
+    "day": "2026-07-20"
+   }
+  },
+  {
+   "raw": "2026-07-21T00:00:00",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": " 2026-07-21",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2026-07-21 ",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "someday-soon",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "9999-99-99",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "<script>alert(1)</script>",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2030-01-01",
+   "outcome": {
+    "reason": "future_date"
+   }
+  },
+  {
+   "raw": "1970-01-01",
+   "outcome": {
+    "day": "1970-01-01"
+   }
+  },
+  {
+   "raw": "0001-01-01",
+   "outcome": {
+    "day": "0001-01-01"
+   }
+  },
+  {
+   "raw": "2026/07/21",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "21-07-2026",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2026-07-21Z",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "+2026-07-21",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2026-06-31",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  },
+  {
+   "raw": "2026-04-31",
+   "outcome": {
+    "reason": "bad_date"
+   }
+  }
+ ],
+ "day_frames": [
+  {
+   "claimed": "2026-07-21",
+   "framed": "2026-07-21"
+  },
+  {
+   "claimed": "2026-07-22",
+   "framed": "2026-07-22"
+  },
+  {
+   "claimed": "2026-07-20",
+   "framed": "2026-07-20"
+  },
+  {
+   "claimed": "2026-07-23",
+   "framed": "2026-07-22"
+  },
+  {
+   "claimed": "2026-07-19",
+   "framed": "2026-07-20"
+  },
+  {
+   "claimed": "2030-01-01",
+   "framed": "2026-07-22"
+  },
+  {
+   "claimed": "1970-01-01",
+   "framed": "2026-07-20"
+  },
+  {
+   "claimed": "garbled",
+   "framed": null
+  },
+  {
+   "claimed": "",
+   "framed": null
+  },
+  {
+   "claimed": "2026-02-30",
+   "framed": null
+  }
+ ],
+ "backdated": [
+  {
+   "entry_day": "2026-07-21",
+   "device_today": "2026-07-21",
+   "backdated": false
+  },
+  {
+   "entry_day": "2026-07-20",
+   "device_today": "2026-07-21",
+   "backdated": true
+  },
+  {
+   "entry_day": "2026-07-22",
+   "device_today": "2026-07-21",
+   "backdated": true
+  }
+ ]
+}
