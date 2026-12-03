@@ -73,19 +73,35 @@ export function mountGraphSurface(
     if (emptyInvite !== null) emptyInvite.hidden = !inviting;
   }
 
+  /** What the chart currently plots, written on the mount so the page itself
+   * says what it shows (the wire the routes used to serve, now observable). */
+  function notePlotted(days: readonly string[], values: readonly number[], axis: ReturnType<typeof yAxisRange>): void {
+    page.dataset["plotted"] = JSON.stringify({
+      view: page.dataset["view"],
+      scale: page.dataset["scale"],
+      days,
+      values,
+      y_range: axis === null ? null : [axis.lo_kg, axis.hi_kg],
+    });
+  }
+
   function showRaw(scale: TimeScale): void {
     const all = source.entries();
     const shown = entriesInWindow(all, scale, source.today());
     showInvite(all.length === 0);
+    const axis = yAxisRange(shown.map((e) => e.weight_kg));
+    notePlotted(shown.map((e) => e.day), shown.map((e) => e.weight_kg), axis);
     if (shown.length === 0) return chart.clear();
-    chart.renderRaw(shown, yAxisRange(shown.map((e) => e.weight_kg)));
+    chart.renderRaw(shown, axis);
   }
 
   function showTrend(scale: TimeScale): void {
     const shown = windowedSeries(source.picture().series, scale, source.today());
     showInvite(shown.length === 0);
+    const axis = yAxisRange(shown.map((p) => p.trend_kg));
+    notePlotted(shown.map((p) => p.day), shown.map((p) => p.trend_kg), axis);
     if (shown.length === 0) return chart.clear();
-    chart.renderTrend(shown, yAxisRange(shown.map((p) => p.trend_kg)));
+    chart.renderTrend(shown, axis);
   }
 
   function showGraph(scale: TimeScale): void {

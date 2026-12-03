@@ -5,12 +5,12 @@ import { expect } from "@playwright/test";
 
 export type Predicate<T> = (before: T, after: T) => void;
 
-export const unchanged = <T>(): Predicate<T> => (before, after) => expect(after).toEqual(before);
-export const setTo = <T>(value: T): Predicate<T> => (_before, after) => expect(after).toEqual(value);
+export const unchanged = <T>(): Predicate<T> => (before, after) => expect(after as unknown).toEqual(before);
+export const setTo = <T>(value: T): Predicate<T> => (_before, after) => expect(after as unknown).toEqual(value);
 export const changedBy = (delta: number): Predicate<number> => (before, after) => expect(after).toBe(before + delta);
 export const satisfying = <T>(check: (after: T, before: T) => void): Predicate<T> => (before, after) => check(after, before);
 
-export function assertStateDelta<U extends Record<string, unknown>>(
+export function assertStateDelta<U extends object>(
   before: U,
   after: U,
   expected: Partial<{ [K in keyof U]: Predicate<U[K]> }>,
