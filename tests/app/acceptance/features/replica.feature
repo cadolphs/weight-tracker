@@ -73,6 +73,25 @@ Feature: A replica in storage the person owns
     Then the replica file carries both entries
     And the phone shows both entries
 
+  @driving_port @contract-shape:unbounded-preservation @US-025 @US-026
+  Scenario: A save during a sync in flight is never lost
+    Given he has attached the replica
+    And the replica holds 82.6 kg on 19 July 2026 from another device
+    And the provider is slow to answer the read that the sync on open makes
+    When he logs 82.4 kg for today while that read is still pending
+    And the provider answers
+    Then the replica file carries both entries
+    And today holds exactly one entry of 82.4 kg
+    And 19 July 2026 holds exactly one entry of 82.6 kg
+    And the recent list shows both entries
+
+  @driving_port @contract-shape:bounded-change @US-022 @US-023
+  Scenario: Sync on open reaches the History page
+    Given his phone and his laptop are both attached to the same replica
+    And his phone logged 82.4 kg for today
+    When the laptop opens its history
+    Then the complete record shows "Tue 21 Jul — 82.4 kg"
+
   @driving_port @contract-shape:unbounded-preservation @US-028 @US-011
   Scenario: An offline save lands in the working copy and syncs later
     Given he has attached the replica

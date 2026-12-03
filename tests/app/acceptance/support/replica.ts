@@ -23,8 +23,30 @@ export class FakeStore {
   dropNextUpload = false;
   /** Every request the page made to a provider origin. */
   readonly requests: string[] = [];
+  /** Reads waiting on `holdReads` to be released. */
+  pendingReads = 0;
+  private readGate: { promise: Promise<void>; release: () => void } | null = null;
   private issued = 0;
   private files = 0;
+
+  /** Hold every read of the file until the returned release runs: a sync
+   * whose read is in flight while the person goes on using the page. */
+  holdReads(): () => void {
+    let release!: () => void;
+    const promise = new Promise<void>((resolve) => (release = resolve));
+    this.readGate = { promise, release };
+    return () => {
+      this.readGate = null;
+      release();
+    };
+  }
+
+  async readGateOpen(): Promise<void> {
+    if (this.readGate === null) return;
+    this.pendingReads += 1;
+    await this.readGate.promise;
+    this.pendingReads -= 1;
+  }
 
   issueToken(): string {
     this.issued += 1;
@@ -162,6 +184,7 @@ export const GOOGLE_DRIVE_FAKE: ProviderFake = {
       const getMedia = /^\/drive\/v3\/files\/([^/]+)$/.exec(url.pathname);
       if (method === "GET" && getMedia !== null) {
         if (url.searchParams.get("alt") !== "media") return json(route, 400, { error: { code: 400, message: "the fake serves media only" } });
+        await store.readGateOpen();
         if (store.file === null || store.file.id !== getMedia[1]) return json(route, 404, { error: { code: 404, message: "File not found" } });
         return route.fulfill({ status: 200, contentType: "application/json", body: store.file.content });
       }
@@ -325,6 +348,7 @@ export const DROPBOX_FAKE: ProviderFake = {
         return json(route, 409, { error_summary: "path/not_found/..", error: { ".tag": "path", path: { ".tag": "not_found" } } });
       }
       if (url.pathname === "/2/files/download") {
+        await store.readGateOpen();
         if (store.file === null) {
           return json(route, 409, { error_summary: "path/not_found/..", error: { ".tag": "path", path: { ".tag": "not_found" } } });
         }

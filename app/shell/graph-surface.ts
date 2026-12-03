@@ -7,7 +7,10 @@ import type { IsoDay } from "../core/days";
 import type { Picture } from "../core/picture";
 import { windowedSeries } from "../core/trend";
 import { entriesInWindow, parseTimeScale, parseViewMode, type Entry, type TimeScale, type ViewMode } from "../core/types";
+import type { Document } from "../core/document";
 import { parseStudySignal, type StudySignal } from "../core/trail";
+import { markEvent } from "../core/trail-write";
+import { type Clock, stampNow } from "./clock";
 import { Chart } from "./chart";
 
 export interface GraphSource {
@@ -20,6 +23,12 @@ export interface GraphSurface {
   showView(view: ViewMode): void;
   showGraph(scale: TimeScale): void;
   repaint(): void;
+}
+
+/** The one trail decision both surfaces' pages share (ADR-009): a deliberate
+ * study interaction, as a step on the working copy. */
+export function studyInteraction(clock: Clock, signal: StudySignal): (held: Document) => Document {
+  return (held) => markEvent(held, "trend.study.interaction", stampNow(clock), signal);
 }
 
 export const SCALE_LABELS: Record<TimeScale, string> = { "1W": "1W", "1M": "1M", "3M": "3M", "6M": "6M", "1Y": "1Y", ALL: "All" };

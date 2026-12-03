@@ -7,7 +7,8 @@ import { deviceLocalDay } from "../shell/clock";
 import { composeApp } from "../shell/composition";
 import { downloadDocument, readJsonFile } from "../shell/files";
 import type { ReplicaProvider } from "../shell/replica";
-import { clearSyncState, readSyncState, SYNC_STATE_KEY, syncOnce, type SyncState } from "../shell/sync";
+import { keepInSync } from "../shell/keep-in-sync";
+import { clearSyncState, readSyncState, SYNC_STATE_KEY, type SyncState } from "../shell/sync";
 import { isStoragePersisted } from "../shell/working-copy";
 
 const app = composeApp();
@@ -112,12 +113,6 @@ function renderReplica(): void {
   disclosure.textContent = `Your record and its trail live in this browser and in your ${attached.name}. Nothing the makers of this app operate ever holds them.`;
 }
 
-async function syncNow(provider: ReplicaProvider): Promise<void> {
-  await syncOnce({ clock: app.clock, workingCopy: app.workingCopy, replica: provider });
-  renderReplica();
-  await refreshSummary();
-}
-
 async function attach(provider: ReplicaProvider): Promise<void> {
   try {
     await provider.attach();
@@ -126,7 +121,7 @@ async function attach(provider: ReplicaProvider): Promise<void> {
     return;
   }
   renderReplica();
-  await syncNow(provider);
+  await syncing.sync();
 }
 
 async function detach(): Promise<void> {
@@ -163,20 +158,25 @@ async function importDocument(): Promise<void> {
     importInput.value = "";
     return;
   }
-  const held = await app.workingCopy.read();
-  const merged = merge(held, parsed.document);
-  await app.workingCopy.write(merged);
-  const added = merged.entries.length - held.entries.length;
+  let heldBefore = 0;
+  const merged = await app.workingCopy.update((held) => {
+    heldBefore = held.entries.length;
+    return merge(held, parsed.document);
+  });
+  const added = merged.entries.length - heldBefore;
   importFeedback.textContent = `Imported ${describeRecord(parsed.document.entries.length)}; the record now holds ${describeRecord(merged.entries.length)} (${added} new).`;
   importInput.value = "";
   await refreshSummary();
-  const attached = app.replica();
-  if (attached !== null) await syncNow(attached);
+  await syncing.sync();
 }
 
 exportButton.addEventListener("click", () => void exportDocument());
 importInput.addEventListener("change", () => void importDocument());
 renderReplica();
+const syncing = keepInSync(app, async () => {
+  renderReplica();
+  await refreshSummary();
+});
 void refreshSummary().then(() => {
   document.documentElement.dataset["ready"] = "true";
   // A provider whose consent lives on its own site sent the person back here

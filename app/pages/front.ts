@@ -1,18 +1,19 @@
 // The front page: the morning picture above the entry form, the glance line,
 // the dated entry row with its one hint, the recent list below. Every read is
-// the working copy; every save is the pure save flow written back once.
+// the working copy; every change is one atomic step on it (a save is the pure
+// save flow applied inside that step), and the page holds what the step
+// returned until the next step or the next sync.
 import { addDays } from "../core/days";
 import type { Document } from "../core/document";
-import type { Picture } from "../core/picture";
-import { applySave } from "../core/save";
-import { markEvent } from "../core/trail-write";
-import type { StudySignal } from "../core/trail";
 import { canonicalJson } from "../core/merge";
+import type { Picture } from "../core/picture";
+import { applySave, type SaveOutcome, type SaveRequest } from "../core/save";
+import { markEvent } from "../core/trail-write";
 import { glanceDisplayText, hintFor } from "../core/views";
 import { deviceLocalDay, stampNow } from "../shell/clock";
 import { composeApp, registerServiceWorker } from "../shell/composition";
-import { graphControls, mountGraphSurface, type GraphSurface } from "../shell/graph-surface";
-import { syncOnce } from "../shell/sync";
+import { graphControls, mountGraphSurface, studyInteraction, type GraphSurface } from "../shell/graph-surface";
+import { keepInSync, type Syncing } from "../shell/keep-in-sync";
 import { entriesTable } from "../shell/tables";
 import { requestPersistentStorage } from "../shell/working-copy";
 
@@ -29,6 +30,12 @@ const feedback = document.getElementById("save-feedback")!;
 let workingCopy: Document;
 let picture: Picture;
 let graph: GraphSurface | null = null;
+let syncing: Syncing;
+
+/** Change the working copy by one pure step and hold what it now holds. */
+async function hold(step: (held: Document) => Document): Promise<void> {
+  workingCopy = await app.workingCopy.update(step);
+}
 
 function paintHint(): void {
   const line = hintFor(dateInput.value, today(), picture.record_weights, (day) => addDays(day, -1));
@@ -75,11 +82,6 @@ function refreshDateRowBound(): void {
   else dateInput.min = picture.earliest_pickable_day;
 }
 
-async function noteStudy(signal: StudySignal): Promise<void> {
-  workingCopy = markEvent(workingCopy, "trend.study.interaction", stampNow(app.clock), signal);
-  await app.workingCopy.write(workingCopy);
-}
-
 function mountGraphIfRecorded(): void {
   if (graph !== null || workingCopy.entries.length === 0) return;
   const section = document.createElement("section");
@@ -89,62 +91,16 @@ function mountGraphIfRecorded(): void {
   section.setAttribute("aria-label", "Weight trend");
   section.appendChild(graphControls());
   main.insertBefore(section, document.getElementById("trend-glance")?.nextSibling ?? entryForm);
-  graph = mountGraphSurface(section, { entries: () => workingCopy.entries, picture: () => picture, today }, (signal) => void noteStudy(signal));
+  graph = mountGraphSurface(
+    section,
+    { entries: () => workingCopy.entries, picture: () => picture, today },
+    (signal) => void hold(studyInteraction(app.clock, signal)),
+  );
 }
 
-/** The front page's own trail decisions (ADR-009): an ambient graph delivery
- * when the record has entries, a glance delivery when a glance exists. */
-function markAmbientDeliveries(): boolean {
-  let marked = false;
-  if (workingCopy.entries.length > 0) {
-    workingCopy = markEvent(workingCopy, "home.graph.shown", stampNow(app.clock));
-    marked = true;
-  }
-  if (picture.glance !== null) {
-    workingCopy = markEvent(workingCopy, "trend.glance.shown", stampNow(app.clock));
-    marked = true;
-  }
-  return marked;
-}
-
-async function save(event: SubmitEvent): Promise<void> {
-  event.preventDefault();
-  const outcome = applySave(workingCopy, {
-    weight: weightInput.value,
-    date: dateInput.value || today(),
-    today: today(),
-    entry_ms: Math.round(performance.now()),
-    now: stampNow(app.clock),
-  });
-  feedback.hidden = false;
-  if (outcome.outcome === "saved") {
-    const firstSave = workingCopy.entries.length === 0;
-    workingCopy = outcome.document;
-    picture = app.pictureOrDegrade(workingCopy.entries);
-    if (picture.glance !== null) workingCopy = markEvent(workingCopy, "trend.glance.shown", stampNow(app.clock));
-    await app.workingCopy.write(workingCopy);
-    if (firstSave) void requestPersistentStorage();
-    feedback.textContent = outcome.confirmation;
-    refreshGlance();
-    refreshRecentList();
-    refreshDateRowBound();
-    mountGraphIfRecorded();
-    graph?.repaint();
-    weightInput.value = "";
-    dateInput.value = today();
-    paintHint();
-    void syncWithReplica();
-  } else {
-    feedback.textContent = outcome.message;
-    weightInput.value = outcome.echo;
-  }
-  weightInput.focus();
-}
-
-/** Repaint everything the picture feeds after the working copy changed
- * under the page (a sync brought entries from the replica). */
-function repaintFromWorkingCopy(): void {
-  picture = app.pictureOrDegrade(workingCopy.entries);
+/** Repaint everything the picture feeds, after `picture` was derived from
+ * what the page now holds (a save, or a sync that brought entries). */
+function repaint(): void {
   refreshGlance();
   refreshRecentList();
   refreshDateRowBound();
@@ -153,21 +109,57 @@ function repaintFromWorkingCopy(): void {
   paintHint();
 }
 
-// ---- sync with the replica (ADR-016): on open, after each save, on coming
-// back online. Never awaited by a save; never blocks the morning entry. One
-// sync at a time, the next queued behind it.
-let syncing: Promise<void> = Promise.resolve();
-function syncWithReplica(): Promise<void> {
-  const replica = app.replica();
-  if (replica === null) return Promise.resolve();
-  syncing = syncing.then(async () => {
-    const outcome = await syncOnce({ clock: app.clock, workingCopy: app.workingCopy, replica, inMemory: workingCopy });
-    if (outcome.document !== null && canonicalJson(outcome.document) !== canonicalJson(workingCopy)) {
-      workingCopy = outcome.document;
-      repaintFromWorkingCopy();
-    }
+/** The front page's own trail decisions (ADR-009): an ambient graph delivery
+ * when the record has entries, a glance delivery when a glance exists. */
+function markAmbientDeliveries(held: Document): Document {
+  let marked = held;
+  if (held.entries.length > 0) marked = markEvent(marked, "home.graph.shown", stampNow(app.clock));
+  if (picture.glance !== null) marked = markEvent(marked, "trend.glance.shown", stampNow(app.clock));
+  return marked;
+}
+
+async function save(event: SubmitEvent): Promise<void> {
+  event.preventDefault();
+  const request: SaveRequest = {
+    weight: weightInput.value,
+    date: dateInput.value || today(),
+    today: today(),
+    entry_ms: Math.round(performance.now()),
+    now: stampNow(app.clock),
+  };
+  let outcome: SaveOutcome | undefined;
+  let firstSave = false;
+  await hold((held) => {
+    outcome = applySave(held, request);
+    if (outcome.outcome !== "saved") return held;
+    firstSave = held.entries.length === 0;
+    picture = app.pictureOrDegrade(outcome.document.entries);
+    return picture.glance === null ? outcome.document : markEvent(outcome.document, "trend.glance.shown", stampNow(app.clock));
   });
-  return syncing;
+  if (outcome === undefined) throw new Error("the working copy ran no step");
+  feedback.hidden = false;
+  if (outcome.outcome === "saved") {
+    if (firstSave) void requestPersistentStorage();
+    feedback.textContent = outcome.confirmation;
+    weightInput.value = "";
+    dateInput.value = today();
+    repaint();
+    void syncing.sync();
+  } else {
+    feedback.textContent = outcome.message;
+    weightInput.value = outcome.echo;
+  }
+  weightInput.focus();
+}
+
+/** A sync may have changed the working copy under the page: re-read it and
+ * repaint when it did. */
+async function takeUpWhatSyncBrought(): Promise<void> {
+  const fresh = await app.workingCopy.read();
+  if (canonicalJson(fresh) === canonicalJson(workingCopy)) return;
+  workingCopy = fresh;
+  picture = app.pictureOrDegrade(fresh.entries);
+  repaint();
 }
 
 /** The no-replica disclosure (ADR-016) gives way to where the record lives
@@ -188,9 +180,10 @@ function showInstallNudgeOnIphone(): void {
 }
 
 async function boot(): Promise<void> {
-  workingCopy = await app.workingCopy.read();
-  picture = app.pictureOrDegrade(workingCopy.entries);
-  if (markAmbientDeliveries()) await app.workingCopy.write(workingCopy);
+  await hold((held) => {
+    picture = app.pictureOrDegrade(held.entries);
+    return markAmbientDeliveries(held);
+  });
   refreshGlance();
   mountGraphIfRecorded();
   refreshRecentList();
@@ -203,10 +196,9 @@ async function boot(): Promise<void> {
   entryForm.addEventListener("submit", (event) => void save(event));
   showInstallNudgeOnIphone();
   sayWhereTheRecordLives();
-  window.addEventListener("online", () => void syncWithReplica());
   document.documentElement.dataset["ready"] = "true";
   registerServiceWorker();
-  void syncWithReplica();
+  syncing = keepInSync(app, takeUpWhatSyncBrought);
 }
 
 void boot();
