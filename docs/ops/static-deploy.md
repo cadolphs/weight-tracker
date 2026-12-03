@@ -26,6 +26,16 @@ copy in the browser's IndexedDB.
    for the same record (the "done when" of issue #8). Then turn on airplane
    mode and confirm the entry screen still opens and saves.
 
+## The Google Drive replica (slice 2)
+
+The bundle offers "Attach Google Drive" only when it was built with
+`VITE_GOOGLE_CLIENT_ID` set (a public OAuth Web client id, not a secret).
+`scripts/ops/google-drive-setup.sh` walks through registering the app with
+Google and sets the id as a GitHub repository variable; the `app-gates` job
+passes `vars.VITE_GOOGLE_CLIENT_ID` to `npm run build`. Without it the
+settings page says the provider is not set up on this site and everything
+else works as in slice 1.
+
 ## What the deploy ships
 
 - `index.html`, `graph/`, `settings/`, `stats/`, `privacy/`, `terms/`, the
@@ -34,8 +44,14 @@ copy in the browser's IndexedDB.
   from the bundle's content, so every build replaces the previous shell;
   fetches are network-first with cache fallback, GET only.
 - A strict Content-Security-Policy meta tag on every page: `default-src
-  'self'`, `script-src 'self'`, no inline script, no other origin. GitHub
-  Pages cannot send custom headers, which is why the policy is a meta tag.
+  'self'`, `script-src 'self' https://accounts.google.com`, `connect-src
+  'self' https://accounts.google.com https://www.googleapis.com`,
+  `frame-src https://accounts.google.com`, no inline script, no other
+  origin. The Google origins are named statically because a meta tag cannot
+  change at runtime; the provider script is injected only after a replica is
+  attached, and the acceptance suite pins that an unattached page makes no
+  request to them. GitHub Pages cannot send custom headers, which is why the
+  policy is a meta tag.
   (If the host moves to Cloudflare Pages, the same policy can also go in a
   `_headers` file.)
 

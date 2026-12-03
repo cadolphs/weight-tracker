@@ -14,9 +14,10 @@
     <h1>Privacy</h1>
     <p>This app keeps one weight per day and a short trail of how you use it. Both live only in your browser, on your device, as one document you can export at any time.</p>
     <p><strong>Nothing the makers of this app operate ever holds your record.</strong> The app is a set of static files served from this site. It sends no data anywhere: no account, no sign-up, no analytics, no telemetry to us. You can verify this in your browser's network tab: after the page has loaded, the app makes no requests at all.</p>
-    <p>If you clear this site's data, the record in this browser is gone. Export a copy from <a href="../settings/">Settings</a> to keep one you hold yourself. A later version will let you keep a copy in storage you already own, such as Google Drive; that copy will be a plain file you can open, written directly from your browser to your own storage, and nothing of ours will sit in between.</p>
+    <p>If you clear this site's data, the record in this browser is gone. Export a copy from <a href="../settings/">Settings</a> to keep one you hold yourself.</p>
+    <p><strong>A replica, if you attach one.</strong> In Settings you may attach Google Drive. The app then keeps a copy of the same document as one plain file, <code>weight-tracker.json</code>, in your own Drive, written directly from your browser to Google and read back the same way; nothing of ours sits in between. The app asks Google for one permission, <code>drive.file</code>, which reaches only files this app created, never your other files. The sign-in token Google hands the app stays in this browser's storage and nowhere else. Only once you attach does the page load Google's sign-in script and talk to Google's servers; until then, and after you detach, it makes no request to them. What Google does with the file is governed by Google's own privacy policy.</p>
     <p>The app asks the browser for persistent storage after your first save so that the record is not evicted silently. The browser may refuse; the app then says so in Settings.</p>
-    <p>There are no cookies. The site sets a strict content security policy so that no script from any other origin can run on these pages.</p>
+    <p>There are no cookies. The site sets a strict content security policy so that no script from any origin but this site's own and Google's sign-in origin can run on these pages, and that one is loaded only after you attach Google Drive.</p>
     <p><a href="../">Back to today's entry</a></p>
   </main>
   <footer>
