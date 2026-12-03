@@ -6,7 +6,7 @@ import {
   validateEntryDate,
   validateWeight,
 } from "../../../app/core/validation";
-import { isRejected } from "../../../app/core/types";
+import { isRejected, type Rejected } from "../../../app/core/types";
 
 const golden = validationGolden();
 
@@ -24,9 +24,10 @@ const DATE_DEVIATIONS: Record<string, Outcome> = {
   "2026-W30-1": { reason: "bad_date" },
 };
 
-function outcomeOf(result: number | string | { reason: string }): Outcome {
+function outcomeOf(result: number | string | Rejected): Outcome {
   if (isRejected(result)) return { reason: result.reason };
-  return typeof result === "number" ? { kg: result } : { day: result };
+  if (typeof result === "number") return { kg: result };
+  return { day: result };
 }
 
 describe("validate_weight", () => {
