@@ -1,0 +1,416 @@
+{
+ "name": "single-entry",
+ "entries": [
+  {
+   "day": "2026-07-21",
+   "weight_kg": 82.4,
+   "entry_ms": 4200
+  }
+ ],
+ "trend_by_day": {
+  "2026-07-21": 82.4
+ },
+ "series": [
+  [
+   "2026-07-21",
+   82.4
+  ]
+ ],
+ "glance": {
+  "trend_kg": 82.4,
+  "rate_kg_per_week": null,
+  "quantized_rate": null,
+  "glyph": null,
+  "text": "Trend: 82.4 kg"
+ },
+ "recent_head": [
+  {
+   "day": "2026-07-21",
+   "weight_kg": 82.4,
+   "entry_ms": 4200
+  }
+ ],
+ "recent_rows": [
+  [
+   "Tue 21 Jul",
+   "82.4",
+   "82.40"
+  ]
+ ],
+ "record_weights": {
+  "2026-07-21": 82.4
+ },
+ "earliest_pickable_day": "2025-07-21",
+ "windows": {
+  "2026-07-21": {
+   "1W": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "1M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "3M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "6M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "1Y": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "ALL": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   }
+  },
+  "2026-07-24": {
+   "1W": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "1M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "3M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "6M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "1Y": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "ALL": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   }
+  },
+  "2026-08-30": {
+   "1W": {
+    "raw_entries": [],
+    "raw_y_range": null,
+    "trend_points": [],
+    "trend_y_range": null
+   },
+   "1M": {
+    "raw_entries": [],
+    "raw_y_range": null,
+    "trend_points": [],
+    "trend_y_range": null
+   },
+   "3M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "6M": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "1Y": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   },
+   "ALL": {
+    "raw_entries": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "raw_y_range": [
+     81.0,
+     83.5
+    ],
+    "trend_points": [
+     [
+      "2026-07-21",
+      82.4
+     ]
+    ],
+    "trend_y_range": [
+     81.0,
+     83.5
+    ]
+   }
+  }
+ }
+}
