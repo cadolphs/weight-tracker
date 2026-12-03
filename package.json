@@ -14,10 +14,12 @@
     "test:watch": "vitest",
     "test:acceptance": "playwright test",
     "mutate": "stryker run",
-    "goldens": "uv run python scripts/goldens/generate.py"
+    "goldens": "uv run python scripts/goldens/generate.py",
+    "icons": "node scripts/icons.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.11",

@@ -152,6 +152,20 @@ test("The privacy and terms pages are in the bundle", async ({ tracker }) => {
   await expect(tracker.page.locator("main")).toContainText("No warranty");
 });
 
+test("The manifest offers the raster icons an install prompt needs", async ({ tracker }) => {
+  const manifest = await tracker.page.request.get("/manifest.webmanifest");
+  expect(manifest.ok()).toBe(true);
+  const icons = ((await manifest.json()) as { icons: { src: string; sizes: string; type: string; purpose?: string }[] }).icons;
+  expect(icons).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ sizes: "192x192", type: "image/png" }),
+      expect.objectContaining({ sizes: "512x512", type: "image/png" }),
+      expect.objectContaining({ sizes: "512x512", type: "image/png", purpose: "maskable" }),
+    ]),
+  );
+  for (const icon of icons) expect((await tracker.page.request.get(`/${icon.src.replace(/^\.\//, "")}`)).ok(), icon.src).toBe(true);
+});
+
 test("The page loads nothing from anyone but its own origin", async ({ tracker }) => {
   const origins = new Set<string>();
   tracker.page.on("request", (request) => origins.add(new URL(request.url()).origin));
