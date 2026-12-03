@@ -20,9 +20,12 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     // The acceptance seam stands in for the provider's network; the client
-    // id only has to be present for the attach button to be offered.
+    // ids only have to be present for the attach buttons to be offered.
     command: "npm run build && npm run preview",
-    env: { VITE_GOOGLE_CLIENT_ID: "acceptance-test-client-id.apps.googleusercontent.com" },
+    env: {
+      VITE_GOOGLE_CLIENT_ID: "acceptance-test-client-id.apps.googleusercontent.com",
+      VITE_DROPBOX_APP_KEY: "acceptance-test-app-key",
+    },
     url: "http://localhost:4173/",
     reuseExistingServer: !process.env["CI"],
     timeout: 120_000,

@@ -6,6 +6,7 @@
 import { pictureOf as purePictureOf, trendlessPictureOf, type Picture } from "../core/picture";
 import type { Entry } from "../core/types";
 import { type Clock, systemClock } from "./clock";
+import { dropboxProvider } from "./dropbox";
 import { googleDriveProvider } from "./google-drive";
 import { attachedProvider, type ReplicaProvider } from "./replica";
 import { indexedDbWorkingCopy, type WorkingCopy } from "./working-copy";
@@ -37,7 +38,10 @@ export function composeApp(): App {
   const hooks = window.__weightTrackerHooks ?? {};
   const pictureOf = hooks.pictureOf ?? purePictureOf;
   const clock = hooks.clock ?? systemClock;
-  const providers = [googleDriveProvider(import.meta.env["VITE_GOOGLE_CLIENT_ID"] ?? "", clock)];
+  const providers = [
+    googleDriveProvider(import.meta.env["VITE_GOOGLE_CLIENT_ID"] ?? "", clock),
+    dropboxProvider(import.meta.env["VITE_DROPBOX_APP_KEY"] ?? "", clock),
+  ];
   return {
     clock,
     workingCopy: indexedDbWorkingCopy,

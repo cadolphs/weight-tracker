@@ -1,11 +1,11 @@
 // The replica port (ADR-016): ONE interface over storage the person owns.
 // Locate-or-create of the app's file, read, write, and attach / detach of the
-// provider session. Google Drive is the first adapter (google-drive.ts);
-// Dropbox is slice 3. The core never sees a provider: it sees ReplicaContent.
+// provider session. Two adapters: Google Drive (google-drive.ts) and Dropbox
+// (dropbox.ts). The core never sees a provider: it sees ReplicaContent.
 import type { Document } from "../core/document";
 import type { ReplicaContent } from "../core/sync";
 
-export type ReplicaKind = "google-drive";
+export type ReplicaKind = "google-drive" | "dropbox";
 
 /** Why a replica call did not complete. The save is never blocked by any of
  * these: the entry lands in the working copy and sync retries later. */
