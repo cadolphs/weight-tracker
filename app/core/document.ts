@@ -18,7 +18,8 @@ export function emptyDocument(): Document {
 
 /** Why a document was refused: not one at all, written by a newer app, or
  * shaped like one but holding something the record cannot carry. */
-export type DocumentProblem = "not_a_document" | "newer_format" | "malformed";
+export const DOCUMENT_PROBLEMS = ["not_a_document", "newer_format", "malformed"] as const;
+export type DocumentProblem = (typeof DOCUMENT_PROBLEMS)[number];
 
 export type ParsedDocument =
   | { readonly ok: true; readonly document: Document }

@@ -136,6 +136,41 @@ function convergenceScenarios(_provider: ProviderFake): void {
     expect(store.entriesOn("2026-07-19")).toMatchObject([{ weight_kg: 82.6 }]);
   });
 
+  test("A save during a sync in flight is never lost", async ({ tracker, settings, store }) => {
+    await attachOn({ tracker, settings });
+    store.overwriteFile(
+      JSON.stringify({
+        format_version: 1,
+        entries: [{ day: "2026-07-19", weight_kg: 82.6, saved_at: "2026-07-19T06:45:00+00:00", entry_ms: null }],
+        events: [],
+      }),
+    );
+    const release = store.holdReads();
+    await tracker.openEntryScreen();
+    await expect.poll(() => store.pendingReads).toBe(1);
+    await tracker.log("82.4");
+    await expect(tracker.feedback()).toHaveText("Saved: 82.4 kg — Tue 21 Jul");
+    release();
+    await expect.poll(() => store.entriesOn(TODAY)).toMatchObject([{ weight_kg: 82.4 }]);
+    expect(store.entriesOn("2026-07-19")).toMatchObject([{ weight_kg: 82.6 }]);
+    await expect(recentRows({ tracker, settings })).toHaveCount(2);
+    expect(await tracker.entriesOn(TODAY)).toMatchObject([{ weight_kg: 82.4 }]);
+    expect(await tracker.entriesOn("2026-07-19")).toMatchObject([{ weight_kg: 82.6 }]);
+  });
+
+  test("Sync on open reaches the History page", async ({ tracker, settings, secondDevice, store }) => {
+    const phone = { tracker, settings };
+    const laptop = await secondDevice();
+    await attachOn(phone);
+    await attachOn(laptop);
+    await phone.tracker.openEntryScreen();
+    await phone.tracker.log("82.4");
+    await expect.poll(() => store.entriesOn(TODAY)).toMatchObject([{ weight_kg: 82.4 }]);
+    await laptop.tracker.openHistory();
+    await expect(laptop.tracker.page.locator("#history-entries tbody tr").first()).toContainText("Tue 21 Jul");
+    await expect(laptop.tracker.page.locator("#history-entries tbody tr").first()).toContainText("82.4");
+  });
+
   test("An offline save lands in the working copy and syncs later", async ({ tracker, settings, store, context }) => {
     await attachOn({ tracker, settings });
     const settingsTab = await context.newPage();
