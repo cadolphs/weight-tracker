@@ -109,6 +109,12 @@ Feature: The record lives with the person
     When he reads the terms
     Then they say the app is free, is not medical advice and carries no warranty
 
+  @driving_port @US-002 @contract-shape:pure-function
+  Scenario: The manifest offers the raster icons an install prompt needs
+    When the browser reads the app's manifest
+    Then it names 192 px and 512 px PNG icons beside the SVG, one of them maskable
+    And every icon it names is served
+
   @driving_port @contract-shape:pure-function
   Scenario: The page loads nothing from anyone but its own origin
     Given his weight has been falling for the last two weeks
