@@ -60,14 +60,26 @@ jobs:
       - name: install (locked)
         run: npm ci
 
+      # The owner-migration round-trip check (tests/app/migrate) runs the
+      # Python script through uv; nothing else in this job needs Python.
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+          enable-cache: true
+
       - name: typecheck (strict)
         run: npm run typecheck
 
-      - name: unit, golden and property tests
+      - name: unit, golden, property and migration tests
         run: npm test
 
+      # VITE_GOOGLE_CLIENT_ID is a repository variable set by
+      # scripts/ops/google-drive-setup.sh; the bundle offers the Google Drive
+      # replica only when it is present. Public by nature (no secret).
       - name: build the bundle
         run: npm run build
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
 
       - name: install Chromium for the acceptance seam
         run: npx playwright install --with-deps chromium
