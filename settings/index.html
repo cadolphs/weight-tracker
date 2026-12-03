@@ -18,6 +18,17 @@
       <p id="record-summary"></p>
       <p id="storage-state"></p>
     </section>
+    <section aria-labelledby="replica-heading" id="replica">
+      <h2 id="replica-heading">A copy in storage you own</h2>
+      <p>A replica is a copy of your record and trail as one plain file in storage you already own. The app writes it directly from this browser; nothing of ours sits in between. With a replica attached, this device and any other you attach show one record: day by day the later save wins, and no entry is ever lost.</p>
+      <p id="replica-state" role="status"></p>
+      <p id="sync-state" role="status"></p>
+      <div id="replica-attached" hidden>
+        <button type="button" id="reauthorise-replica" hidden>Sign in again</button>
+        <button type="button" id="detach-replica">Detach</button>
+      </div>
+      <ul id="replica-providers"></ul>
+    </section>
     <section aria-labelledby="export-heading">
       <h2 id="export-heading">Keep a copy</h2>
       <p>Export writes your whole record and trail to one file you hold yourself.</p>
