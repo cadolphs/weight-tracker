@@ -36,6 +36,22 @@ passes `vars.VITE_GOOGLE_CLIENT_ID` to `npm run build`. Without it the
 settings page says the provider is not set up on this site and everything
 else works as in slice 1.
 
+## The Dropbox replica (slice 3)
+
+The bundle offers "Attach Dropbox" only when it was built with
+`VITE_DROPBOX_APP_KEY` set (the Dropbox app key, public by nature; the app
+secret is never used, since the browser flow is PKCE). `scripts/ops/dropbox-setup.sh`
+walks through creating the app in the Dropbox App Console (scoped access,
+App folder, `files.content.read` and `files.content.write`, the settings
+page as the redirect URI) and sets the key as a GitHub repository variable;
+`app-gates` passes `vars.VITE_DROPBOX_APP_KEY` to `npm run build`. Dropbox
+sends the person to its own consent page and back to `<origin>/settings/`
+with a code; that exact URL must be registered as a redirect URI, so a
+change of domain means a change in the App Console too. Until Dropbox
+approves the app for production, only the owner's account and up to 50
+invited accounts can attach; the wizard's last stages cover the
+production-approval request with the privacy page as the policy URL.
+
 ## What the deploy ships
 
 - `index.html`, `graph/`, `settings/`, `stats/`, `privacy/`, `terms/`, the
@@ -45,13 +61,15 @@ else works as in slice 1.
   fetches are network-first with cache fallback, GET only.
 - A strict Content-Security-Policy meta tag on every page: `default-src
   'self'`, `script-src 'self' https://accounts.google.com`, `connect-src
-  'self' https://accounts.google.com https://www.googleapis.com`,
+  'self' https://accounts.google.com https://www.googleapis.com
+  https://api.dropboxapi.com https://content.dropboxapi.com`,
   `frame-src https://accounts.google.com`, no inline script, no other
-  origin. The Google origins are named statically because a meta tag cannot
-  change at runtime; the provider script is injected only after a replica is
-  attached, and the acceptance suite pins that an unattached page makes no
-  request to them. GitHub Pages cannot send custom headers, which is why the
-  policy is a meta tag.
+  origin. The provider origins are named statically because a meta tag cannot
+  change at runtime; the Google script is injected only after Google Drive is
+  attached, Dropbox needs no script and its consent page is a navigation
+  (which no fetch directive governs), and the acceptance suite pins that an
+  unattached page makes no request to any provider origin. GitHub Pages
+  cannot send custom headers, which is why the policy is a meta tag.
   (If the host moves to Cloudflare Pages, the same policy can also go in a
   `_headers` file.)
 

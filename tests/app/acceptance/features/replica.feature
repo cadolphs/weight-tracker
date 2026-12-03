@@ -4,9 +4,10 @@ Feature: A replica in storage the person owns
   syncs working copy and replica on open, after every save and when the
   browser comes back online. Sync never discards an entry; a provider that
   cannot be reached and a session that has expired never block a save.
-  Every scenario runs against each replica kind the app offers, with the
-  provider's network stood in for by an in-memory fake that honours
-  locate-or-create, read and write of one file.
+  Every scenario runs against each replica kind the app offers (Google
+  Drive since slice 2, Dropbox since slice 3), with the provider's network
+  stood in for by an in-memory fake that honours locate-or-create, read and
+  write of one file; no scenario is specific to a provider.
 
   Background:
     Given the tracker is running with an empty record
