@@ -20,6 +20,16 @@ Feature: The record lives with the person
     When the page is reloaded
     Then the KPI report still counts his entry
 
+  @driving_port @real-io @US-013 @contract-shape:bounded-change
+  Scenario: Persistent storage is asked for on the first save in this browser, even after an import
+    Given he has imported a document holding 82.6 kg on 19 July 2026
+    When he logs 82.4 kg for today
+    Then the browser is asked to keep the record
+    When he logs 82.6 kg on 20 July 2026
+    And the page is reloaded
+    And he logs 82.0 kg on 18 July 2026
+    Then the browser is not asked again
+
   @driving_port @contract-shape:pure-function
   Scenario: The app says plainly where the record lives
     When he opens the entry screen

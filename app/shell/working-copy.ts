@@ -11,6 +11,7 @@ import { emptyDocument, parseDocument, type Document } from "../core/document";
 const DB_NAME = "weight-tracker";
 const STORE = "documents";
 const KEY = "working-copy";
+const PERSISTENCE_ASKED_KEY = "weight-tracker.persistence-asked";
 
 export interface WorkingCopy {
   read(): Promise<Document>;
@@ -79,10 +80,14 @@ export const indexedDbWorkingCopy: WorkingCopy = {
   },
 };
 
-/** Ask the browser to keep the working copy out of eviction. Best effort: a
- * refusal is reported, never thrown, and never blocks a save. */
-export async function requestPersistentStorage(): Promise<boolean> {
+/** Ask the browser, once per browser, to keep the working copy out of
+ * eviction: on the first save made here, whatever the record held before
+ * it (an import is not a save). Best effort: a refusal is reported, never
+ * thrown, and never blocks a save. */
+export async function requestPersistentStorageOnce(): Promise<boolean> {
   try {
+    if (localStorage.getItem(PERSISTENCE_ASKED_KEY) !== null) return false;
+    localStorage.setItem(PERSISTENCE_ASKED_KEY, "asked");
     if (!("storage" in navigator) || typeof navigator.storage.persist !== "function") return false;
     return await navigator.storage.persist();
   } catch {

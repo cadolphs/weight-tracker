@@ -30,6 +30,27 @@ test("The trail survives a reload with the record", async ({ tracker }) => {
   expect((await tracker.kpiReport()).entry_logged_count).toBe(1);
 });
 
+test("Persistent storage is asked for on the first save in this browser, even after an import", async ({ tracker }) => {
+  await tracker.context.addInitScript(() => {
+    const counting = window as Window & { __persistAsked?: number };
+    counting.__persistAsked = 0;
+    navigator.storage.persist = async () => {
+      counting.__persistAsked = (counting.__persistAsked ?? 0) + 1;
+      return true;
+    };
+  });
+  const asked = () => tracker.page.evaluate(() => (window as Window & { __persistAsked?: number }).__persistAsked);
+  await tracker.importDocument(otherDevice("2026-07-19", 82.6, "2026-07-19T06:45:00+00:00"));
+  await tracker.openEntryScreen();
+  await tracker.log("82.4");
+  expect(await asked()).toBe(1);
+  await tracker.log("82.6", "2026-07-20");
+  expect(await asked()).toBe(1);
+  await tracker.reload();
+  await tracker.log("82.0", "2026-07-18");
+  expect(await asked()).toBe(0);
+});
+
 test("The app says plainly where the record lives", async ({ tracker }) => {
   await tracker.openEntryScreen();
   const disclosure = tracker.page.locator("#replica-disclosure");
