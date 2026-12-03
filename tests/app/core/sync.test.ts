@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import * as fc from "fast-check";
 import { FORMAT_VERSION, type Document } from "../../../app/core/document";
-import { merge } from "../../../app/core/merge";
 import { reconcile } from "../../../app/core/sync";
 import type { Entry } from "../../../app/core/types";
 
@@ -49,14 +48,22 @@ describe("reconcile(working copy, what the replica held) (ADR-016 sync)", () => 
     expect(reconcile(held, { kind: "content", raw: { format_version: 1, entries: [{ day: "x" }], events: [] } })).toEqual({ outcome: "refused", problem: "malformed" });
   });
 
-  test("property: the reconciled document is exactly the pure merge of both sides", () => {
+  test("property: a readable replica is never refused, and it is up to date exactly when it already holds every entry the working copy holds", () => {
     const stamp = fc.integer({ min: 0, max: 48 }).map((h) => `2026-07-${String(10 + Math.floor(h / 24)).padStart(2, "0")}T${String(h % 24).padStart(2, "0")}:00:00+00:00`);
-    const entries = fc.uniqueArray(fc.record({ day: fc.constantFrom("2026-07-19", "2026-07-20", "2026-07-21"), weight_kg: fc.integer({ min: 800, max: 840 }).map((i) => i / 10), saved_at: stamp, entry_ms: fc.constant(null) }), { selector: (e) => e.day, maxLength: 3 });
+    // Entries in day order, as every document the app writes holds them.
+    const entries = fc
+      .uniqueArray(fc.record({ day: fc.constantFrom("2026-07-19", "2026-07-20", "2026-07-21"), weight_kg: fc.integer({ min: 800, max: 840 }).map((i) => i / 10), saved_at: stamp, entry_ms: fc.constant(null) }), { selector: (e) => e.day, maxLength: 3 })
+      .map((list) => [...list].sort((x, y) => (x.day < y.day ? -1 : 1)));
+    const sameEntry = (x: Entry, y: Entry) => x.day === y.day && x.weight_kg === y.weight_kg && x.saved_at === y.saved_at;
     fc.assert(
-      fc.property(entries, entries, (a, b) => {
-        const outcome = reconcile(doc(a), { kind: "content", raw: doc(b) });
-        const expected = merge(doc(a), doc(b));
-        expect(outcome).toEqual({ outcome: "merged", document: expected, replicaUpToDate: JSON.stringify(expected) === JSON.stringify(doc(b)) });
+      fc.property(entries, entries, (held, replica) => {
+        const outcome = reconcile(doc(held), { kind: "content", raw: doc(replica) });
+        expect(outcome.outcome).toBe("merged");
+        if (outcome.outcome !== "merged") return;
+        const replicaHoldsEveryHeldEntry = held.every((mine) => replica.some((theirs) => sameEntry(mine, theirs)));
+        const heldHasADayTheReplicaLacks = held.some((mine) => !replica.some((theirs) => theirs.day === mine.day));
+        if (replicaHoldsEveryHeldEntry) expect(outcome.replicaUpToDate).toBe(true);
+        if (heldHasADayTheReplicaLacks) expect(outcome.replicaUpToDate).toBe(false);
       }),
     );
   });

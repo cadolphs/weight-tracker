@@ -6,7 +6,7 @@ import type { Entry, TimeScale } from "../../../app/core/types";
 import { entriesInWindow } from "../../../app/core/types";
 import { trendSeries, windowedSeries } from "../../../app/core/trend";
 import { pictureOf, trendlessPictureOf } from "../../../app/core/picture";
-import { glanceDisplayText, entryRow } from "../../../app/core/views";
+import { glanceDisplayText, entryRow } from "../../../app/shell/views";
 import { quantizeRate, rateGlyph } from "../../../app/core/glance";
 import { yAxisRange } from "../../../app/core/axis";
 

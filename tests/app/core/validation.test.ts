@@ -1,11 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { validationGolden, type Outcome } from "../goldens";
-import {
-  boundedDayFrame,
-  isBackdated,
-  validateEntryDate,
-  validateWeight,
-} from "../../../app/core/validation";
+import { isBackdated, validateEntryDate, validateWeight } from "../../../app/core/validation";
 import { isRejected, type Rejected } from "../../../app/core/types";
 
 const golden = validationGolden();
@@ -41,12 +36,6 @@ describe("validate_entry_date against today", () => {
     expect(outcomeOf(validateEntryDate(raw, golden.today))).toEqual(
       DATE_DEVIATIONS[raw] ?? outcome,
     );
-  });
-});
-
-describe("bounded_day_frame", () => {
-  test.each(golden.day_frames)("$claimed", ({ claimed, framed }) => {
-    expect(boundedDayFrame(claimed, golden.today)).toBe(framed);
   });
 });
 

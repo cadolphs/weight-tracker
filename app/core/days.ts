@@ -57,6 +57,7 @@ export function daysBetween(earlier: IsoDay, later: IsoDay): number {
   return Math.round((epochOf(later) - epochOf(earlier)) / DAY_MS);
 }
 
+/** Calendar order, as a sort comparator: ISO text orders as the days do. */
 export function compareDays(a: IsoDay, b: IsoDay): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -83,7 +84,10 @@ export function oneCalendarYearEarlier(day: IsoDay): IsoDay {
   return parseIsoDay(candidate) ?? `${pad(year - 1, 4)}-${pad(month, 2)}-28`;
 }
 
-/** The device-local calendar day of a moment (the phone's own day, never UTC). */
+/** The device-local calendar day of a moment (the phone's own day, never
+ * UTC). The one place the core reads the host's time zone: the moment is a
+ * parameter, the zone is the device's, and both are what "today" means to
+ * the person holding it (ADR-005 judgement call). */
 export function localDayOf(moment: Date): IsoDay {
   return `${pad(moment.getFullYear(), 4)}-${pad(moment.getMonth() + 1, 2)}-${pad(moment.getDate(), 2)}`;
 }

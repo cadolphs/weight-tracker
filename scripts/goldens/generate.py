@@ -37,7 +37,6 @@ from weight_tracker.core.types import (
     entries_in_window,
 )
 from weight_tracker.core.validation import (
-    bounded_day_frame,
     is_backdated,
     validate_entry_date,
     validate_weight,
@@ -292,19 +291,6 @@ DATE_INPUTS = [
     "2026-04-31",
 ]
 
-DAY_FRAME_CLAIMS = [
-    "2026-07-21",
-    "2026-07-22",
-    "2026-07-20",
-    "2026-07-23",
-    "2026-07-19",
-    "2030-01-01",
-    "1970-01-01",
-    "garbled",
-    "",
-    "2026-02-30",
-]
-
 
 def _outcome(result: object) -> Any:
     if isinstance(result, Rejected):
@@ -324,15 +310,6 @@ def validation_golden() -> dict[str, Any]:
         "dates": [
             {"raw": raw, "outcome": _outcome(validate_entry_date(raw, today))}
             for raw in DATE_INPUTS
-        ],
-        "day_frames": [
-            {
-                "claimed": claimed,
-                "framed": None
-                if (framed := bounded_day_frame(claimed, today)) is None
-                else framed.isoformat(),
-            }
-            for claimed in DAY_FRAME_CLAIMS
         ],
         "backdated": [
             {

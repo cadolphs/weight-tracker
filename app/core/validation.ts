@@ -32,18 +32,6 @@ export function validateEntryDate(raw: string, today: IsoDay): IsoDay | Rejected
   return parsed;
 }
 
-/** The day the phone claims, believed only as far as a real timezone could
- * carry it: clamped to [today - 1, today + 1]; null when not a day at all. */
-export function boundedDayFrame(claimed: string, today: IsoDay): IsoDay | null {
-  const parsed = parseIsoDay(claimed);
-  if (parsed === null) return null;
-  const earliest = addDays(today, -MAX_DEVICE_SKEW_DAYS);
-  const latest = latestPlausibleDay(today);
-  if (parsed < earliest) return earliest;
-  if (parsed > latest) return latest;
-  return parsed;
-}
-
 /** True when the entry is a repair rather than the device's own morning. */
 export function isBackdated(entryDay: IsoDay, deviceToday: IsoDay): boolean {
   return entryDay !== deviceToday;
@@ -114,7 +102,7 @@ function withinRange(value: ExactDecimal): boolean {
   if (magnitude < 2) return false; // < 10
   // 10 <= value < 1000: compare exactly on a common scale.
   const scale = -Math.min(value.exponent, 0);
-  const scaled = value.coefficient * 10n ** BigInt(Math.max(value.exponent, 0) + 0);
+  const scaled = value.coefficient * 10n ** BigInt(Math.max(value.exponent, 0));
   const lo = BigInt(MIN_WEIGHT_KG) * 10n ** BigInt(scale);
   const hi = BigInt(MAX_WEIGHT_KG) * 10n ** BigInt(scale);
   return lo <= scaled && scaled <= hi;

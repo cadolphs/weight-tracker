@@ -1,6 +1,6 @@
 // The Picture -- everything the pages know about the record, from ONE
 // smoothing (ADR-014), now derived on the device.
-import { oneCalendarYearEarlier, type IsoDay } from "./days";
+import { compareDays, oneCalendarYearEarlier, type IsoDay } from "./days";
 import { glanceOf, type GlanceSummary } from "./glance";
 import { trendSeries } from "./trend";
 import type { Entry, TrendPoint } from "./types";
@@ -49,7 +49,7 @@ export function trendlessPictureOf(entries: readonly Entry[]): Picture {
 }
 
 function recentHead(entries: readonly Entry[]): Entry[] {
-  return [...entries].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0)).slice(0, RECENT_LIST_ENTRIES);
+  return [...entries].sort((a, b) => compareDays(b.day, a.day)).slice(0, RECENT_LIST_ENTRIES);
 }
 
 function recordWeights(entries: readonly Entry[]): Record<IsoDay, number> {

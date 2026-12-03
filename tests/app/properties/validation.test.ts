@@ -1,7 +1,8 @@
-// Port of test_validation_properties.py and test_day_frame_properties.py.
+// Port of test_validation_properties.py and the is_backdated half of
+// test_day_frame_properties.py (the day-frame clamp retired with the server).
 import { describe, expect, test } from "vitest";
 import * as fc from "fast-check";
-import { boundedDayFrame, isBackdated, validateEntryDate, validateWeight } from "../../../app/core/validation";
+import { isBackdated, validateEntryDate, validateWeight } from "../../../app/core/validation";
 import { isRejected } from "../../../app/core/types";
 import { addDays } from "../../../app/core/days";
 
@@ -43,22 +44,7 @@ describe("validate_entry_date", () => {
   });
 });
 
-describe("bounded_day_frame and is_backdated", () => {
-  test("a claim within a day is taken at its word, beyond it is clamped", () => {
-    fc.assert(fc.property(fc.integer({ min: -3650, max: 3650 }), (offset) => {
-      const claimed = addDays(TODAY, offset);
-      const framed = boundedDayFrame(claimed, TODAY)!;
-      const expected = offset < -1 ? addDays(TODAY, -1) : offset > 1 ? addDays(TODAY, 1) : claimed;
-      expect(framed).toBe(expected);
-      expect(boundedDayFrame(framed, TODAY)).toBe(framed);
-    }));
-  });
-  test("hostile text never crashes and unparseable claims are null", () => {
-    fc.assert(fc.property(fc.string({ maxLength: 20 }), (raw) => {
-      const framed = boundedDayFrame(raw, TODAY);
-      if (framed !== null) expect(framed >= addDays(TODAY, -1) && framed <= addDays(TODAY, 1)).toBe(true);
-    }));
-  });
+describe("is_backdated", () => {
   test("backdated iff the entry day is not the device's own day", () => {
     fc.assert(fc.property(fc.integer({ min: -3650, max: 365 }), (offset) => {
       expect(isBackdated(addDays(TODAY, offset), TODAY)).toBe(offset !== 0);

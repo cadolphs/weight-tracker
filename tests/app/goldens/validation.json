@@ -550,48 +550,6 @@
    }
   }
  ],
- "day_frames": [
-  {
-   "claimed": "2026-07-21",
-   "framed": "2026-07-21"
-  },
-  {
-   "claimed": "2026-07-22",
-   "framed": "2026-07-22"
-  },
-  {
-   "claimed": "2026-07-20",
-   "framed": "2026-07-20"
-  },
-  {
-   "claimed": "2026-07-23",
-   "framed": "2026-07-22"
-  },
-  {
-   "claimed": "2026-07-19",
-   "framed": "2026-07-20"
-  },
-  {
-   "claimed": "2030-01-01",
-   "framed": "2026-07-22"
-  },
-  {
-   "claimed": "1970-01-01",
-   "framed": "2026-07-20"
-  },
-  {
-   "claimed": "garbled",
-   "framed": null
-  },
-  {
-   "claimed": "",
-   "framed": null
-  },
-  {
-   "claimed": "2026-02-30",
-   "framed": null
-  }
- ],
  "backdated": [
   {
    "entry_day": "2026-07-21",

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { axisGolden, glanceGolden } from "../goldens";
 import { quantizeRate, rateGlyph } from "../../../app/core/glance";
-import { glanceDisplayText } from "../../../app/core/views";
+import { glanceDisplayText } from "../../../app/shell/views";
 import { yAxisRange } from "../../../app/core/axis";
 
 const glance = glanceGolden();

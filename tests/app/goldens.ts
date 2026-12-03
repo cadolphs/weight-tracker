@@ -55,7 +55,6 @@ export interface ValidationGolden {
   today: string;
   weights: { raw: string; outcome: Outcome }[];
   dates: { raw: string; outcome: Outcome }[];
-  day_frames: { claimed: string; framed: string | null }[];
   backdated: { entry_day: string; device_today: string; backdated: boolean }[];
 }
 export const validationGolden = (): ValidationGolden => load("validation.json");

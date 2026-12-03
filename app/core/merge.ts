@@ -3,6 +3,7 @@
 // deterministically); events are the union by identity of stamp, name and
 // payload; the result is at the current format version. Commutative,
 // associative, idempotent, never drops an entry or an event.
+import { compareDays } from "./days";
 import { FORMAT_VERSION, type Document } from "./document";
 import type { Event } from "./trail";
 import type { Entry } from "./types";
@@ -21,7 +22,7 @@ function mergeEntries(left: readonly Entry[], right: readonly Entry[]): Entry[] 
     const held = byDay.get(entry.day);
     if (held === undefined || laterSave(entry, held) > 0) byDay.set(entry.day, entry);
   }
-  return [...byDay.values()].sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0));
+  return [...byDay.values()].sort((x, y) => compareDays(x.day, y.day));
 }
 
 /** Positive when `candidate` should replace `held`: a later save instant, or
