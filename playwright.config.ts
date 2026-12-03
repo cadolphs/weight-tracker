@@ -19,7 +19,10 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
+    // The acceptance seam stands in for the provider's network; the client
+    // id only has to be present for the attach button to be offered.
     command: "npm run build && npm run preview",
+    env: { VITE_GOOGLE_CLIENT_ID: "acceptance-test-client-id.apps.googleusercontent.com" },
     url: "http://localhost:4173/",
     reuseExistingServer: !process.env["CI"],
     timeout: 120_000,

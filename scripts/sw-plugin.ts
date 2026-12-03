@@ -3,17 +3,30 @@
 //    shell, under a cache name derived from the bundle's content, so a new
 //    build always replaces the old shell (the SHELL_CACHE bump, automated).
 //  * `cspPlugin` injects the strict Content-Security-Policy meta tag: own
-//    origin only (D-11 / ADR-016 script policy). Build only: the dev server's
-//    HMR client needs a websocket the policy would refuse.
+//    origin, plus exactly the origins the replica adapters need (D-11 /
+//    ADR-016 script policy). A static meta tag cannot change once a replica
+//    is attached, so the provider origins are named statically and the
+//    provider script is injected only after attach (app/shell/replica.ts);
+//    with no replica attached the page makes no request to them (pinned by
+//    the acceptance suite). Build only: the dev server's HMR client needs a
+//    websocket the policy would refuse.
 import { createHash } from "node:crypto";
 import type { Plugin } from "vite";
 
+/** The provider origins a replica adapter reaches, per directive. */
+export const REPLICA_ORIGINS = {
+  script: ["https://accounts.google.com"],
+  frame: ["https://accounts.google.com"],
+  connect: ["https://accounts.google.com", "https://www.googleapis.com"],
+} as const;
+
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  `script-src 'self' ${REPLICA_ORIGINS.script.join(" ")}`,
   "style-src 'self'",
   "img-src 'self' data:",
-  "connect-src 'self'",
+  `connect-src 'self' ${REPLICA_ORIGINS.connect.join(" ")}`,
+  `frame-src ${REPLICA_ORIGINS.frame.join(" ")}`,
   "manifest-src 'self'",
   "worker-src 'self'",
   "font-src 'self'",
