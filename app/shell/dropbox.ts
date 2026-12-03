@@ -18,26 +18,31 @@
 import type { Document } from "../core/document";
 import type { ReplicaContent } from "../core/sync";
 import type { Clock } from "./clock";
+import { documentAsJson } from "./files";
 import {
-  clearStoredSession,
-  readStoredSession,
+  bearerFetch,
+  contentOf,
+  detachSession,
+  hasStoredSession,
+  REPLICA_FILE_NAME,
   ReplicaFailure,
-  writeStoredSession,
+  replicaFileLocation,
+  reviseStoredSession,
+  sessionKeeper,
+  sessionTokenOf,
+  takeSessionSlot,
+  type DropboxSession,
   type ReplicaProvider,
-  type StoredSession,
+  type TokenGrant,
 } from "./replica";
 
 export const DROPBOX_AUTHORIZE = "https://www.dropbox.com/oauth2/authorize";
 const API = "https://api.dropboxapi.com";
 const CONTENT = "https://content.dropboxapi.com";
-export const DROPBOX_FILE_NAME = "weight-tracker.json";
-const FILE_PATH = `/${DROPBOX_FILE_NAME}`;
+const FILE_PATH = `/${REPLICA_FILE_NAME}`;
 /** The PKCE verifier and state of an attach in flight, between leaving for
  * Dropbox and coming back. Browser storage, like the tokens. */
 export const DROPBOX_ATTACH_KEY = "weight-tracker.dropbox-attach";
-/** Renew this long before the provider's own expiry, so a request never
- * races the deadline. */
-const EXPIRY_MARGIN_MS = 60_000;
 
 interface PendingAttach {
   readonly verifier: string;
@@ -45,11 +50,8 @@ interface PendingAttach {
   readonly redirect_uri: string;
 }
 
-interface TokenResponse {
-  access_token?: string;
-  expires_in?: number;
+interface TokenResponse extends TokenGrant {
   refresh_token?: string;
-  error?: string;
   error_description?: string;
 }
 
@@ -97,21 +99,6 @@ function returnedCode(): { code: string; state: string } | null {
 
 export function dropboxProvider(appKey: string, clock: Clock): ReplicaProvider {
   const kind = "dropbox" as const;
-
-  function store(response: TokenResponse, previous: StoredSession | null): StoredSession {
-    if (typeof response.access_token !== "string" || typeof response.expires_in !== "number") {
-      throw new ReplicaFailure("session_expired", response.error ?? "no token");
-    }
-    const refresh = response.refresh_token ?? previous?.refresh_token;
-    const session: StoredSession = {
-      kind,
-      access_token: response.access_token,
-      expires_at: clock.now().getTime() + response.expires_in * 1000,
-      ...(refresh !== undefined ? { refresh_token: refresh } : {}),
-    };
-    writeStoredSession(session);
-    return session;
-  }
 
   async function tokenCall(form: Record<string, string>): Promise<TokenResponse> {
     let response: Response;
@@ -168,54 +155,21 @@ export function dropboxProvider(appKey: string, clock: Clock): ReplicaProvider {
       code_verifier: pending.verifier,
       redirect_uri: pending.redirect_uri,
     });
-    store(response, null);
+    const token = sessionTokenOf(response, clock);
+    takeSessionSlot({ kind, ...token, ...(response.refresh_token !== undefined ? { refresh_token: response.refresh_token } : {}) });
   }
 
-  async function renewQuietly(held: StoredSession): Promise<StoredSession> {
+  const keeper = sessionKeeper(kind, clock, async (held) => {
     if (held.refresh_token === undefined) throw new ReplicaFailure("session_expired", "no refresh token");
-    try {
-      return store(await tokenCall({ grant_type: "refresh_token", refresh_token: held.refresh_token }), held);
-    } catch (failure) {
-      if (failure instanceof ReplicaFailure && failure.reason === "session_expired") writeStoredSession({ ...held, expires_at: 0 });
-      throw failure;
-    }
-  }
-
-  /** A session the provider should still honour: the stored one, or a
-   * quiet renewal through the refresh token. */
-  async function session(): Promise<StoredSession> {
-    const held = readStoredSession(kind);
-    if (held === null) throw new ReplicaFailure("session_expired", "no session");
-    if (held.expires_at - EXPIRY_MARGIN_MS > clock.now().getTime()) return held;
-    return renewQuietly(held);
-  }
-
-  async function call(url: string, init: RequestInit, token: string): Promise<Response> {
-    try {
-      return await fetch(url, {
-        ...init,
-        headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
-      });
-    } catch (failure) {
-      throw new ReplicaFailure("unreachable", failure instanceof Error ? failure.message : String(failure));
-    }
-  }
-
-  /** Run a request with the held session; on 401 renew once quietly and
-   * retry, then give up as session_expired. */
-  async function withSession(request: (token: string) => Promise<Response>): Promise<Response> {
-    const held = await session();
-    let response = await request(held.access_token);
-    if (response.status !== 401) return response;
-    const renewed = await renewQuietly(held);
-    response = await request(renewed.access_token);
-    if (response.status === 401) throw new ReplicaFailure("session_expired", "the provider refused the renewed session");
-    return response;
-  }
+    const response = await tokenCall({ grant_type: "refresh_token", refresh_token: held.refresh_token });
+    const renewed: DropboxSession = { ...held, ...sessionTokenOf(response, clock), refresh_token: response.refresh_token ?? held.refresh_token };
+    reviseStoredSession(kind, () => renewed);
+    return renewed;
+  });
 
   function contentCall(endpoint: string, arg: Record<string, unknown>, body?: string): Promise<Response> {
-    return withSession((token) =>
-      call(
+    return keeper.withSession((token) =>
+      bearerFetch(
         `${CONTENT}/2/files/${endpoint}`,
         {
           method: "POST",
@@ -239,46 +193,30 @@ export function dropboxProvider(appKey: string, clock: Clock): ReplicaProvider {
   return {
     kind,
     name: "Dropbox",
-    fileName: DROPBOX_FILE_NAME,
+    fileName: REPLICA_FILE_NAME,
     permission: {
       scope: "App folder",
       reach: "It reaches only files this app created, inside the app's own folder under Apps in your Dropbox, never your other files.",
-      location: `The replica is one file named ${DROPBOX_FILE_NAME} in that folder, which you can open and read.`,
+      location: replicaFileLocation("in that folder"),
     },
     available: () => appKey !== "",
-    attached: () => readStoredSession(kind) !== null,
+    attached: () => hasStoredSession(kind),
     returningFromAttach: () => returnedCode() !== null && readPendingAttach() !== null,
     async attach() {
       const returned = returnedCode();
       if (returned !== null && readPendingAttach() !== null) await completeAttach(returned);
       else await beginAttach();
     },
-    async detach() {
-      const held = readStoredSession(kind);
-      clearStoredSession();
-      if (held === null) return;
-      try {
-        // Revokes the access token and the refresh token behind it; a
-        // courtesy, since the tokens are forgotten either way.
-        await call(`${API}/2/auth/token/revoke`, { method: "POST" }, held.access_token);
-      } catch {
-        // Nothing to do: the session is gone from this browser.
-      }
-    },
+    // Revokes the access token and the refresh token behind it.
+    detach: () => detachSession(kind, async (held) => void (await bearerFetch(`${API}/2/auth/token/revoke`, { method: "POST" }, held.access_token))),
     async read(): Promise<ReplicaContent> {
       const response = await contentCall("download", { path: FILE_PATH });
       if (await isPathNotFound(response)) return { kind: "missing" };
       if (!response.ok) throw new ReplicaFailure("provider_error", `files/download ${response.status}`);
-      const text = await response.text();
-      try {
-        return { kind: "content", raw: JSON.parse(text) as unknown };
-      } catch {
-        return { kind: "content", raw: text };
-      }
+      return contentOf(await response.text());
     },
     async write(document: Document) {
-      const body = JSON.stringify(document, null, 1) + "\n";
-      const response = await contentCall("upload", { path: FILE_PATH, mode: "overwrite", mute: true }, body);
+      const response = await contentCall("upload", { path: FILE_PATH, mode: "overwrite", mute: true }, documentAsJson(document));
       if (!response.ok) throw new ReplicaFailure("provider_error", `files/upload ${response.status}`);
     },
   };
