@@ -73,13 +73,15 @@ jobs:
       - name: unit, golden, property and migration tests
         run: npm test
 
-      # VITE_GOOGLE_CLIENT_ID is a repository variable set by
-      # scripts/ops/google-drive-setup.sh; the bundle offers the Google Drive
-      # replica only when it is present. Public by nature (no secret).
+      # VITE_GOOGLE_CLIENT_ID and VITE_DROPBOX_APP_KEY are repository
+      # variables set by scripts/ops/google-drive-setup.sh and
+      # scripts/ops/dropbox-setup.sh; the bundle offers each replica kind only
+      # when its id is present. Public by nature (no secret).
       - name: build the bundle
         run: npm run build
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_DROPBOX_APP_KEY: ${{ vars.VITE_DROPBOX_APP_KEY }}
 
       - name: install Chromium for the acceptance seam
         run: npx playwright install --with-deps chromium
