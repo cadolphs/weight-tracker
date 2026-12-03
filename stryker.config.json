@@ -2,13 +2,37 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "_comment": "Per-feature mutation gate on the pure core (CLAUDE.md: kill rate >= 80 %). Scope `mutate` to the core files a delivery touched; the default is the whole core. Run: npm run mutate -- --mutate app/core/trend.ts",
   "testRunner": "vitest",
-  "vitest": { "configFile": "vitest.config.ts" },
-  "mutate": ["app/core/**/*.ts"],
-  "ignorePatterns": ["dist", "playwright-report", "test-results", ".stryker-tmp", "src", ".venv", "tests/weight-trend-tracker"],
-  "reporters": ["clear-text", "progress", "html"],
-  "htmlReporter": { "fileName": "reports/mutation/mutation.html" },
-  "thresholds": { "high": 90, "low": 80, "break": 80 },
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "mutate": [
+    "app/core/**/*.ts"
+  ],
+  "ignorePatterns": [
+    "dist",
+    "playwright-report",
+    "test-results",
+    ".stryker-tmp",
+    "src",
+    ".venv",
+    "tests/weight-trend-tracker"
+  ],
+  "reporters": [
+    "clear-text",
+    "progress",
+    "html"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/mutation.html"
+  },
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 80
+  },
   "concurrency": 4,
   "timeoutMS": 20000,
-  "coverageAnalysis": "perTest"
+  "coverageAnalysis": "perTest",
+  "_tsconfig_note": "tsconfigFile points at a file that does not exist on purpose: Stryker 10's tsconfig preprocessor needs TypeScript's JS API (ts.parseConfigFileTextToJson), which the native TypeScript 7 compiler no longer ships. The vitest runner transpiles with esbuild and never reads tsconfig, and tsconfig.json's relative paths stay valid inside the sandbox copy, so nothing is lost by skipping the rewrite.",
+  "tsconfigFile": "tsconfig.stryker-none.json"
 }
