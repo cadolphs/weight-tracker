@@ -7,6 +7,8 @@ Section ownership: `## Application Architecture` = solution-architect (Morgan). 
 
 Single-user, mobile-first web app: Clemens logs one weight per calendar day in seconds and judges progress via a smoothed, gap-robust trend. Sole customer = sole developer. Locked product constraints: metric kg, 30.0–250.0 range at 0.1 precision, one entry per device-local day (re-save replaces), no future dates, no export/import/calorie features, passphrase access protection, confirmed saves never lost, ~5 dev days, near-zero hosting cost.
 
+> **Evolution note (2026-12-03, ADR-016).** The public release is a static app with no server of ours: the record lives on the device and, optionally, in a replica in storage the person owns. "Single-user", "passphrase" and "no export/import" above are superseded for that release; export and import of the document are unlocked as the escape hatch. The sections below describe the hosted shape ADR-016 retires and stand as the record of it.
+
 ## Application Architecture
 
 ### Style
