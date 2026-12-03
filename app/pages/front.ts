@@ -15,7 +15,7 @@ import { composeApp, registerServiceWorker } from "../shell/composition";
 import { graphControls, mountGraphSurface, studyInteraction, type GraphSurface } from "../shell/graph-surface";
 import { keepInSync, type Syncing } from "../shell/keep-in-sync";
 import { entriesTable } from "../shell/tables";
-import { requestPersistentStorage } from "../shell/working-copy";
+import { requestPersistentStorageOnce } from "../shell/working-copy";
 
 const app = composeApp();
 const today = () => deviceLocalDay(app.clock);
@@ -128,18 +128,16 @@ async function save(event: SubmitEvent): Promise<void> {
     now: stampNow(app.clock),
   };
   let outcome: SaveOutcome | undefined;
-  let firstSave = false;
   await hold((held) => {
     outcome = applySave(held, request);
     if (outcome.outcome !== "saved") return held;
-    firstSave = held.entries.length === 0;
     picture = app.pictureOrDegrade(outcome.document.entries);
     return picture.glance === null ? outcome.document : markEvent(outcome.document, "trend.glance.shown", stampNow(app.clock));
   });
   if (outcome === undefined) throw new Error("the working copy ran no step");
   feedback.hidden = false;
   if (outcome.outcome === "saved") {
-    if (firstSave) void requestPersistentStorage();
+    void requestPersistentStorageOnce();
     feedback.textContent = outcome.confirmation;
     weightInput.value = "";
     dateInput.value = today();
