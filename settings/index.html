@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../app/theme.css">
+  <script type="module" src="../app/pages/settings.ts"></script>
+</head>
+<body>
+  <main>
+    <h1>Settings</h1>
+    <section aria-labelledby="where-heading">
+      <h2 id="where-heading">Where your record lives</h2>
+      <p id="replica-disclosure">Your record and its trail live only in this browser, on this device. Nothing the makers of this app operate ever holds it. Clearing this site's data clears the record.</p>
+      <p id="record-summary"></p>
+      <p id="storage-state"></p>
+    </section>
+    <section aria-labelledby="export-heading">
+      <h2 id="export-heading">Keep a copy</h2>
+      <p>Export writes your whole record and trail to one file you hold yourself.</p>
+      <button type="button" id="export-document">Export document</button>
+    </section>
+    <section aria-labelledby="import-heading">
+      <h2 id="import-heading">Bring a copy in</h2>
+      <p>Import combines a document with what this browser already holds: day by day, the later save wins, and no entry is ever lost.</p>
+      <label for="import-document">Document file</label>
+      <input type="file" id="import-document" accept="application/json,.json">
+      <p id="import-feedback" role="status" hidden></p>
+    </section>
+    <section aria-labelledby="report-heading">
+      <h2 id="report-heading">How you use the app</h2>
+      <p><a href="../stats/" id="kpi-report-link">KPI report</a>, derived on this device from your own trail.</p>
+    </section>
+    <p><a href="../">Back to today's entry</a></p>
+  </main>
+  <footer>
+    <a href="../settings/">Settings</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a>
+  </footer>
+</body>
+</html>

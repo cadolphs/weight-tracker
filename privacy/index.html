@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../app/theme.css">
+  <script type="module" src="../app/pages/static.ts"></script>
+</head>
+<body>
+  <main>
+    <h1>Privacy</h1>
+    <p>This app keeps one weight per day and a short trail of how you use it. Both live only in your browser, on your device, as one document you can export at any time.</p>
+    <p><strong>Nothing the makers of this app operate ever holds your record.</strong> The app is a set of static files served from this site. It sends no data anywhere: no account, no sign-up, no analytics, no telemetry to us. You can verify this in your browser's network tab: after the page has loaded, the app makes no requests at all.</p>
+    <p>If you clear this site's data, the record in this browser is gone. Export a copy from <a href="../settings/">Settings</a> to keep one you hold yourself. A later version will let you keep a copy in storage you already own, such as Google Drive; that copy will be a plain file you can open, written directly from your browser to your own storage, and nothing of ours will sit in between.</p>
+    <p>The app asks the browser for persistent storage after your first save so that the record is not evicted silently. The browser may refuse; the app then says so in Settings.</p>
+    <p>There are no cookies. The site sets a strict content security policy so that no script from any other origin can run on these pages.</p>
+    <p><a href="../">Back to today's entry</a></p>
+  </main>
+  <footer>
+    <a href="../settings/">Settings</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a>
+  </footer>
+</body>
+</html>
