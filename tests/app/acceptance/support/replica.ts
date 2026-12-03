@@ -218,10 +218,12 @@ export interface Device {
   settings: ReplicaSettings;
 }
 
+/** Attach from the settings and wait for the first sync to land. */
 export async function attachOn(device: Device): Promise<void> {
   await device.tracker.openSettings();
   await device.settings.attachButton().click();
   await expect(device.settings.state()).toContainText("attached");
+  await expect(device.settings.syncState()).toContainText("succeeded");
 }
 
 export async function newDevice(browser: Browser, provider: ProviderFake, store: FakeStore): Promise<Device> {

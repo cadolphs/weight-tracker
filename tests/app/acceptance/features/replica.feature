@@ -26,6 +26,7 @@ Feature: A replica in storage the person owns
     Then the settings say the replica is attached
     And the provider holds one file named "weight-tracker.json" carrying today's entry of 82.4 kg
     And the settings say the last sync succeeded
+    And the entry screen says the record lives in this browser and in the replica
 
   @driving_port @contract-shape:pure-function @US-037
   Scenario: With no replica attached the page never speaks to a provider
@@ -98,6 +99,15 @@ Feature: A replica in storage the person owns
     Then the save is confirmed
     And today holds exactly one entry of 82.4 kg
     And the settings say the provider could not be reached
+
+  @driving_port @contract-shape:unbounded-preservation @US-029
+  Scenario: A new morning renews the session without asking
+    Given he has attached the replica
+    And the provider session has expired
+    And the provider renews a session when asked without a prompt
+    When he opens the entry screen again
+    Then the settings say the last sync succeeded
+    And he was not asked to sign in
 
   @driving_port @error @contract-shape:unbounded-preservation @US-029
   Scenario: An expired session asks him to sign in again without losing the entry
