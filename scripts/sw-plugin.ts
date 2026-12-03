@@ -13,11 +13,14 @@
 import { createHash } from "node:crypto";
 import type { Plugin } from "vite";
 
-/** The provider origins a replica adapter reaches, per directive. */
+/** The provider origins a replica adapter reaches, per directive. Google
+ * Drive: the GIS script and its popup, plus the Drive API. Dropbox: the
+ * token and API hosts only; its consent is a navigation to www.dropbox.com,
+ * which no fetch directive governs, and it needs no script. */
 export const REPLICA_ORIGINS = {
   script: ["https://accounts.google.com"],
   frame: ["https://accounts.google.com"],
-  connect: ["https://accounts.google.com", "https://www.googleapis.com"],
+  connect: ["https://accounts.google.com", "https://www.googleapis.com", "https://api.dropboxapi.com", "https://content.dropboxapi.com"],
 } as const;
 
 export const CONTENT_SECURITY_POLICY = [

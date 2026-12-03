@@ -42,8 +42,13 @@ export interface ReplicaProvider {
   available(): boolean;
   /** Whether a session with this provider is held in browser storage. */
   attached(): boolean;
+  /** Whether this page was opened by the provider sending the person back
+   * mid-attach (a redirect flow): `attach()` then completes that attach
+   * instead of starting one. A popup flow never returns true. */
+  returningFromAttach(): boolean;
   /** Obtain (or renew, interactively) the provider session. Call it from a
-   * user gesture: the provider opens its consent in a popup. */
+   * user gesture: the provider opens its consent in a popup, or leaves the
+   * page for it and comes back (see `returningFromAttach`). */
   attach(): Promise<void>;
   /** Forget the session; revoke it with the provider where that is possible. */
   detach(): Promise<void>;
@@ -62,6 +67,9 @@ export interface StoredSession {
   readonly access_token: string;
   /** Epoch ms after which the provider will refuse the token. */
   readonly expires_at: number;
+  /** A long-lived grant for renewing the access token quietly, where the
+   * provider hands one out. */
+  readonly refresh_token?: string;
   readonly file_id?: string;
 }
 
